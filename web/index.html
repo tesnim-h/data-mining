@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minerai — Data mining studio</title>
+<meta name="claude:search" content="A browser-based data mining workbench: import a CSV or ARFF dataset, explore distributions and correlations, clean and preprocess it without leakage, then train and compare KNN, Naive Bayes, C4.5 and CART classifiers and predict new observations. Deep teal sidebar, white cards, interactive SVG charts, French and English interface. Similar to Weka or Orange as a machine learning lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5ff,#0a0814);--card:light-dark(#ffffff,#131026);--sunk:light-dark(#faf8ff,#0f0c1f);
+--ink:light-dark(#1a1630,#efeaff);--muted:light-dark(#625b82,#a69ec9);--rule:light-dark(#e9e4fa,#251f42);
+--accent:light-dark(#6d28d9,#a78bfa);--accent-ink:light-dark(#ffffff,#140c2e);--soft:light-dark(#f1ebff,#231a46);
+--side:linear-gradient(180deg,#1a1630 0%,#15112b 60%,#1d1240 100%);--side-ink:#ece9fb;--side-muted:#a59ccd;
+--grid:light-dark(#efecf7,#1f1a38);--axis:light-dark(#c9c3e0,#433b66);
+--c1:light-dark(#7c3aed,#8b5cf6);--c2:light-dark(#0891b2,#0ea5c6);--c3:light-dark(#db2777,#ec4899);--c4:light-dark(#d97706,#d58406);
+--c5:light-dark(#059669,#10b981);--c6:light-dark(#2563eb,#3b82f6);--c7:light-dark(#ea580c,#ea6a12);--c8:light-dark(#a21caf,#d946ef);
+--good:light-dark(#006c10,#53c556);--bad:light-dark(#b42d2e,#eb6263);--warn-bg:light-dark(#fff4d6,#33290d);--warn-ink:light-dark(#6b4a00,#f2cd73);
+--pos:light-dark(#7c3aed,#8b5cf6);--neg:light-dark(#0891b2,#0ea5c6);--mid:light-dark(#eeecf4,#2a2545);
+--serif:"Libre Caslon Text",Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 600px at 85% -10%,light-dark(rgba(139,92,246,.10),rgba(139,92,246,.22)),transparent 60%),radial-gradient(700px 500px at 20% 110%,light-dark(rgba(192,132,252,.08),rgba(109,40,217,.18)),transparent 60%) fixed,var(--bg);color:var(--ink);font:14px/1.5 var(--sans);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+h1,h2,h3{margin:0;font-weight:700}
+h1{font:700 clamp(24px,2.8vw,32px)/1.1 var(--serif);letter-spacing:-.01em}
+h2{font-size:15px;line-height:1.3}
+h3{font-size:14px}
+p{margin:0}
+.sub{color:var(--muted);font-size:14px}
+.app{display:grid;grid-template-columns:212px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid rgba(192,132,252,.12);color:var(--side-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:16px;padding:18px 12px}
+.brand{display:flex;gap:11px;align-items:center;padding:0 6px}
+.brand svg{flex:none}
+.brand b{font:700 19px/1 var(--serif);display:block;color:#fff}
+.brand small{color:var(--side-muted);font-size:12px}
+.lang{display:flex;background:rgba(255,255,255,.07);border-radius:10px;padding:3px;gap:3px}
+.lang button{flex:1;border:0;background:none;color:var(--side-muted);border-radius:8px;height:29px;font-weight:600;font-size:12.5px;cursor:pointer}
+.thm{margin-top:-10px}
+.lang button[aria-pressed=true]{background:rgba(255,255,255,.14);color:#fff}
+.navh{color:var(--side-muted);font-size:12px;padding:0 10px;margin-bottom:6px}
+nav{display:flex;flex-direction:column;gap:3px}
+nav button{display:flex;align-items:center;gap:11px;border:0;background:none;color:var(--side-ink);text-align:left;padding:0 12px;height:38px;border-radius:9px;font-size:13.5px;font-weight:500;cursor:pointer;opacity:.82}
+nav button:hover{background:rgba(255,255,255,.06);opacity:1}
+nav button[aria-current=page]{background:linear-gradient(90deg,rgba(139,92,246,.38),rgba(139,92,246,.06));text-shadow:0 0 18px rgba(192,132,252,.6);opacity:1;color:#fff;box-shadow:inset 3px 0 0 #c084fc}
+nav svg{flex:none}
+nav .step{margin-left:auto;font-size:12px;color:var(--side-muted)}
+.dsbox{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding:16px 8px 0;display:grid;gap:4px;font-size:13px}
+.dsbox b{color:#fff;font-weight:600;overflow-wrap:anywhere}
+.dsbox span{color:var(--side-muted)}
+.dsbox .made{margin-top:10px;font-size:12px;color:var(--side-muted);line-height:1.45}
+main{padding:20px clamp(14px,2.2vw,28px) 44px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:8px}
+.crumbs b{color:var(--ink);font-weight:600}
+.top .sub{margin-top:8px;font-size:15px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--rule);background:var(--card);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-color:transparent;box-shadow:0 6px 18px -8px rgba(124,58,237,.7);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:none}
+select,input[type=number],input[type=text]{min-height:38px;font-size:14px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:var(--card);width:100%}
+select{padding-right:30px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+.card{background:linear-gradient(180deg,light-dark(#ffffff,rgba(30,24,58,.85)),var(--card));box-shadow:0 1px 0 light-dark(transparent,rgba(255,255,255,.04)) inset,0 10px 30px -18px light-dark(rgba(76,29,149,.18),rgba(0,0,0,.7));border:1px solid var(--rule);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.card>header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.card>header .ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.card>header .ctrl select{min-height:34px;font-size:13px;width:auto;max-width:180px}
+.deep{--card:#1c1240;--ink:#f5f3ff;--muted:#c9bdf5;--rule:#3a2d6e;--grid:rgba(196,181,253,.14);--axis:#6b5aa8;box-shadow:0 20px 50px -24px rgba(109,40,217,.65);color-scheme:dark;background:radial-gradient(120% 100% at 100% 0%,#4c1d95 0%,#24145a 45%,#160f33 100%);color:var(--ink);border-color:transparent}
+.deep select{background:#18123a}
+.stack-v{display:grid;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpi{position:relative;overflow:hidden;box-shadow:0 10px 30px -18px light-dark(rgba(76,29,149,.18),rgba(0,0,0,.7));background:linear-gradient(180deg,light-dark(#ffffff,rgba(30,24,58,.85)),var(--card));border:1px solid var(--rule);border-radius:14px;padding:13px 15px;display:grid;gap:2px}
+.kpi span{font-size:13px;color:var(--muted);font-weight:500}
+.kpi b{font:700 27px/1.15 var(--serif);background:linear-gradient(90deg,light-dark(#5b21b6,#c4b5fd),light-dark(#a855f7,#f0abfc));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#6d28d9,#8b5cf6,#c084fc)}
+.kpi small{color:var(--muted);font-size:13px}
+.g-hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.g-side{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1060px){.g-hero,.g2,.g-side{grid-template-columns:minmax(0,1fr)}}
+.chart{height:290px;position:relative}
+.chart.sm{height:225px}
+.chart svg{display:block;overflow:visible}
+.chart text{font:12px var(--sans);fill:var(--muted)}
+.chart .lab{fill:var(--muted);font-weight:600}
+.chart .dl{fill:var(--ink);font-weight:600}
+.chart .grid{stroke:var(--grid)}
+.chart .base{stroke:var(--axis)}
+.chart .pt{stroke:var(--card);stroke-width:1}
+.chart .hl{fill:none;stroke:var(--ink);stroke-width:2}
+.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .diag{stroke:var(--axis);stroke-dasharray:4 4}
+.chart .mark{stroke:var(--ink);stroke-dasharray:3 4;opacity:.55}
+.chart .xh{stroke:var(--axis)}
+.chart rect.bar{stroke:var(--card);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
+.note{font-size:13px;color:var(--muted)}
+.donut{display:grid;justify-items:center;gap:14px}
+.donut svg path{stroke:var(--card);stroke-width:2}
+.rows{display:grid;gap:2px;width:100%}
+.rows div{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--rule);font-size:14px}
+.rows div:last-child{border:0}
+.rows em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.5em;text-align:right}
+.rows b{font-weight:600;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;color:var(--muted);text-align:left;font-size:13px;padding:9px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--rule)}
+tbody tr:last-child td{border-bottom:0}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+tr[data-act]{cursor:pointer}
+tr[data-act]:hover td{background:var(--sunk)}
+tr.sel td{background:var(--soft)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--accent)}
+.tag.cat{background:light-dark(#f3ecfb,#2a2340);color:light-dark(#5b3fc4,#b9a9f5)}
+.na{color:var(--muted)}
+.mbar{display:inline-block;vertical-align:middle;width:46px;height:6px;border-radius:3px;background:var(--grid);margin-left:8px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--c2)}
+.corr th.v{writing-mode:vertical-rl;transform:rotate(180deg);height:110px;padding:6px 2px;text-align:left;font-weight:500}
+.corr td{padding:0;border:2px solid var(--card);height:36px;min-width:36px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+:root{--sb:light-dark(#7c3aed,#a78bfa);--sbk:light-dark(#2e1065,#ddd6fe)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.mgrid.h3{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.chart.mini{height:200px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
+.chart .ttl{fill:var(--ink);font-weight:600;font-size:13px}
+.chart .box{fill:var(--sb);stroke:var(--sbk);stroke-width:1.2}
+.chart .wk{stroke:var(--sbk);stroke-width:1.2}
+.chart .fl{fill:none;stroke:var(--sbk);stroke-width:1}
+.chart .kde{fill:none;stroke:var(--sb);stroke-width:2}
+.chart rect.hb{fill:var(--sb);fill-opacity:.55;stroke:var(--card);stroke-width:.6}
+.hrows{display:grid;gap:6px}
+.hrows>div{display:grid;grid-template-columns:minmax(70px,140px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.hrows>div>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:pre}
+.hrows .hbar{height:14px;border-radius:3px}
+.hrows b{font-weight:600;font-variant-numeric:tabular-nums;min-width:5.5em;text-align:right}
+.corr td.n{padding:0 10px 0 0;text-align:right;color:var(--muted);font-size:13px;white-space:nowrap;border:0}
+.pairs{display:flex;flex-wrap:wrap;gap:6px}
+.banner{background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:12px 16px;font-size:14px;display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.op{border:1px solid var(--rule);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--sunk)}
+.op p{font-size:13px;color:var(--muted)}
+.op .btn{margin-top:auto;align-self:flex-start}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--card);border-radius:99px;padding:4px 10px 4px 6px;font-size:13px;cursor:pointer}
+.chip span{white-space:pre}
+.chip:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}
+.field{display:grid;gap:7px;align-content:start}
+.field>label,.field>span{font-size:13px;font-weight:600;color:var(--muted)}
+.field output{color:var(--ink);font-weight:700;float:right}
+.seg{display:flex;flex-wrap:wrap;background:var(--sunk);border:1px solid var(--rule);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;min-height:38px;padding:0 12px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.big button{min-height:44px;font-size:14px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;font-weight:500}
+.log{display:grid;gap:6px;font-size:13px;max-height:180px;overflow:auto;margin:0;padding:0;list-style:none}
+.log li{padding:6px 10px;border-radius:8px;background:var(--sunk)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.pipe .st{flex:1 1 150px;border:1px solid var(--rule);border-radius:12px;padding:12px 14px;display:grid;gap:3px;background:var(--sunk)}
+.pipe .st b{font-size:14px}
+.pipe .st span{font-size:13px;color:var(--muted)}
+.pipe .st i{font-style:normal;font-size:11px;font-weight:600;color:var(--accent)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-content:start}
+.figs div{display:grid;gap:2px;align-content:start}
+.figs b{font:700 30px/1.1 var(--serif)}
+.figs span{font-size:13px;color:var(--muted)}
+.bal{display:grid;gap:10px}
+.bal>div{display:grid;grid-template-columns:minmax(80px,140px) minmax(0,1fr);gap:12px;align-items:center;font-size:13px}
+.bal .bars{display:grid;gap:3px}
+.hbar{height:8px;border-radius:4px;background:var(--grid);overflow:hidden;display:flex}
+.hbar i{display:block;height:100%;border-radius:4px}
+.bal .lbl{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.feats{display:flex;flex-wrap:wrap;gap:6px}
+.models{display:grid;gap:8px}
+.model{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border:1px solid var(--rule);border-radius:12px;padding:12px 14px}
+.model b{font-size:14px}
+.model span{font-size:13px;color:var(--muted)}
+.model button{grid-row:span 2;border:0;background:none;color:var(--muted);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:18px}
+.model button:hover{background:var(--sunk);color:var(--bad)}
+.ctl{display:grid;gap:6px}
+.ctl label{font-size:13px;font-weight:600;color:var(--muted)}
+.ctl output{color:var(--ink);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.desc{font-size:14px;color:var(--muted)}
+.warn{color:var(--warn-ink);background:var(--warn-bg);border-radius:10px;padding:8px 12px;font-size:13px}
+.ok{color:var(--good);font-weight:600;font-size:13px}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{padding-left:22px;border-left:1px dashed var(--axis);margin-left:12px}
+.tree li{margin:6px 0}
+.tree summary{list-style:none;cursor:pointer}
+.tree summary::-webkit-details-marker{display:none}
+.node{display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center;border:1px solid var(--rule);border-radius:10px;padding:8px 12px;background:var(--card);font-size:13px}
+details>summary .node::before{content:"▸";color:var(--muted)}
+details[open]>summary .node::before{content:"▾"}
+.node .cond{font-weight:600;color:var(--accent)}
+.node .cls{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.node .n{color:var(--muted)}
+.node .hbar{width:90px;height:6px}
+.node.leaf{background:var(--sunk)}
+.board{display:grid}
+.board .h,.board .rw{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(4,minmax(90px,1fr));gap:14px;align-items:center;padding:12px 10px;border-bottom:1px solid var(--rule)}
+.board .h{font-size:13px;font-weight:600;color:var(--muted);padding-top:0}
+.board .rw{cursor:pointer;border-radius:10px;border-bottom-color:transparent;margin-bottom:2px}
+.board .rw:hover{background:var(--sunk)}
+.board .rw.sel{background:var(--soft)}
+.board .nm{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.board .m{display:grid;gap:5px;font-variant-numeric:tabular-nums;font-size:14px}
+.board .m .hbar{height:6px}
+.board .m.f1 b{font-size:15px}
+@media(max-width:700px){.board .h{display:none}.board .rw{grid-template-columns:repeat(2,minmax(0,1fr))}.board .nm{grid-column:1/-1}.board .m::before{content:attr(data-l);font-size:12px;color:var(--muted)}}
+.okb{background:linear-gradient(90deg,color-mix(in oklab,var(--accent) 22%,var(--card)),color-mix(in oklab,var(--accent) 6%,var(--card)));border:1px solid color-mix(in oklab,var(--accent) 45%,var(--card));border-radius:12px;padding:12px 16px;margin-top:14px;font-size:14px;display:flex;gap:8px;align-items:center}
+.okb b{color:var(--ink)}
+tr.sel td,tr.sel th{background:var(--soft)}
+.esec{margin:22px 0 10px;font-size:15px;font-weight:600}
+.esec:first-of-type{margin-top:4px}
+.ecap{font-size:14px;color:var(--muted);margin:18px 0 8px}
+table.mt{width:auto;min-width:320px;margin:0 auto;border-collapse:collapse}
+table.mt th,table.mt td{text-align:center;padding:12px 34px;border:1px solid light-dark(#c4b5fd,#4c3d86);color:#1a1630;font-size:15px}
+table.mt th{background:var(--card);color:var(--ink);font-weight:600}
+.mtt{text-align:center;font-weight:600;font-size:15px;margin:6px 0 14px}
+.hm{display:grid;grid-template-columns:auto auto auto;gap:0 10px;align-items:center;justify-content:center}
+.hm table{border-collapse:collapse;width:auto}
+.hm td{width:78px;height:64px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums;padding:0;border:0}
+.hm th{font-weight:400;font-size:13px;color:var(--muted);padding:6px 8px}
+.hm .yl{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;color:var(--ink);text-align:center}
+.hm .xl{grid-column:2;text-align:center;font-size:13px;color:var(--ink);margin-top:6px}
+.hm .cb{display:flex;gap:6px;align-items:stretch;height:100%;min-height:180px}
+.hm .cb i{width:14px;border:1px solid var(--axis);background:linear-gradient(to top,#f5f3ff,#ddd6fe,#a78bfa,#6d28d9,#3b0764)}
+.hm .cb div{display:flex;flex-direction:column;justify-content:space-between;font-size:12px;color:var(--muted)}
+.sw.dash{background:none!important;border-top:2px dashed var(--ink);height:0;width:16px}
+.cm td{text-align:center;padding:0;border:2px solid var(--card);height:56px;min-width:56px;font-variant-numeric:tabular-nums}
+.cm td b{display:block;font-size:16px}
+.cm td small{font-size:11px;opacity:.8}
+.cm th{text-align:center}
+.cm th.rh{text-align:right}
+.pred{display:grid;gap:6px;padding:18px;border-radius:14px;background:var(--deep-bg,#1f1747);color:#f5f3ff}
+.pred span{font-size:13px;color:#c3b5f0}
+.pred b{font:700 36px/1.1 var(--serif);display:flex;align-items:center;gap:12px}
+.pred b i{width:14px;height:14px;border-radius:4px}
+.probs{display:grid;gap:10px}
+.probs>div{display:grid;grid-template-columns:minmax(80px,130px) minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:14px}
+.probs .hbar{height:10px;border-radius:5px}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+.empty{display:grid;justify-items:start;gap:14px;padding:40px 28px}
+.empty h2{font:700 24px/1.2 var(--serif)}
+#tip{position:fixed;left:0;top:0;z-index:50;pointer-events:none;background:#1a1630;color:#f5f3ff;border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:280px}
+#tip b{font-weight:600;display:block;margin-bottom:2px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);opacity:0;background:#1a1630;color:#fff;border-radius:12px;padding:12px 18px;font-size:14px;transition:.25s;z-index:60;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#drop{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(26,22,48,.86);color:#fff;font:700 28px var(--serif)}
+body.dragging #drop{display:grid}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px}
+ .brand small,.navh,.dsbox,nav .step{display:none}
+ .lang{margin-left:auto;width:96px}
+ .navw{flex-basis:100%;width:100%}
+ nav{flex-direction:row;overflow-x:auto;width:100%;scrollbar-width:none}
+ nav button{flex:none;height:40px}
+ nav button[aria-current=page]{box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside>
+  <div class="brand">
+   <b>DataMining</b>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button data-act="lang" data-v="en">EN</button><button data-act="lang" data-v="fr">FR</button></div>
+  <div class="lang thm" role="group" aria-label="Theme"><button data-act="theme" data-v="dark" title="Dark">☾</button><button data-act="theme" data-v="light" title="Light">☀</button></div>
+  <div class="navw"><div class="navh" id="navh">Workspace</div><nav id="nav"></nav></div>
+  <div class="dsbox" id="dsbox"></div>
+ </aside>
+ <main id="main"><p class="sub">Loading the studio…</p></main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<div id="toast" role="status"></div>
+<div id="drop">Drop a CSV or ARFF file</div>
+<input type="file" id="file" accept=".csv,.tsv,.txt,.arff" hidden>
+<script>
+{
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mean=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);
+const q=(s,p)=>{if(!s.length)return NaN;const i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+const argmax=a=>{let b=0;for(let i=1;i<a.length;i++)if(a[i]>a[b])b=i;return b};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const gauss=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const col=i=>i>=0&&i<8?`var(--c${i+1})`:'var(--muted)';
+
+/* ================= i18n ================= */
+const T={
+en:{bsub:'Data mining studio',navh:'Workspace',drop:'Drop a CSV or ARFF file',crumb:'Data mining workshop',
+v_explore:'Exploration',v_prepare:'Preprocessing',v_train:'Classification',v_evaluate:'Evaluation',v_predict:'Prediction',
+t_explore:'Data exploration',t_prepare:'Preprocessing',t_train:'Classification',t_evaluate:'Model evaluation',t_predict:'Prediction',
+s_explore:'Inspect observations, distributions and data quality.',s_prepare:'Clean the dataset, then split and transform it without data leakage.',s_train:'Tune and train KNN, Naive Bayes, C4.5 and CART classifiers.',s_evaluate:'Compare trained models on the held-out test set.',s_predict:'Classify a new observation with every trained model.',
+import:'Import a file',samples:'Dataset',sm_clinic:'Clinic risk — sample',sm_housing:'Housing tiers — sample',
+rowscols:'{r} rows · {c} columns',made:'Every algorithm runs in your browser, implemented from scratch in JavaScript.',
+kpi_obs:'Observations',kpi_attr:'Attributes',kpi_cls:'Classes',kpi_miss:'Missing values',kpi_dup:'{n} duplicate rows',kpi_num:'{a} numeric · {b} categorical',kpi_target:'Target: {t}',kpi_misspct:'{p} of all cells',
+proj:'Observation projection',proj_sub:'Points coloured by target “{t}”',proj_note:'{n} points shown with both coordinates known.',
+dist:'Class distribution',target:'Target',other:'Other',obs:'observations',
+profile:'Attribute profile',profile_sub:'Select a row to plot its distribution.',
+th_attr:'Attribute',th_type:'Type',th_miss:'Missing',th_uniq:'Unique',th_mean:'Mean',th_std:'Std dev',th_min:'Min',th_med:'Median',th_max:'Max',
+num:'numeric',cat:'categorical',top:'Most frequent: {v} ({n})',
+hist:'Distribution of {c}',hist_sub:'Stacked by class',count:'Count',
+corr:'Correlation matrix',corr_sub:'Pearson r between numeric attributes',
+miss_t:'Missing values and duplicates',miss_sub:'Missing values per attribute',miss_none:'No missing values.',dup_rows:'Duplicated rows: {n}',missing_v:'<missing>',freq:'Frequency',
+catd:'Categorical attributes',catd_sub:'Value counts and frequency',five:'Five-number summary and box plots',five_sub:'Binary 0/1 attributes are excluded, their IQR is meaningless',q1:'Q1',q3:'Q3',iqr:'IQR',outl:'Outliers (IQR)',
+hists:'Histograms',hists_sub:'30 bins with a kernel density estimate',corr_hi:'Strongly correlated pairs (|r| ≥ 0.8):',none:'none',
+preview:'Data preview',preview_sub:'First {n} of {m} rows',
+synth:'Sample data generated in the browser to demonstrate the pipeline; import your own file at any time.',
+clean:'Clean the dataset',clean_sub:'These operations apply to the whole dataset, before the train/test split.',
+op_convert:'Convert a column',op_convert_d:'Values that cannot be read as numbers become missing.',op_to:'New type',
+op_drop:'Drop columns',op_drop_d:'Identifiers or leaky attributes.',op_dups:'Remove duplicates',op_dups_d:'{n} identical rows found.',
+op_harm:'Harmonise categories',op_harm_d:'Trim spaces and lowercase every categorical value, so “ F” and “f” match.',
+op_repl:'Replace values',op_repl_d:'Merge spellings of the same category.',op_with:'Replace with',
+op_range:'Impossible values → missing',op_range_d:'Values outside the plausible range become missing.',op_min:'Minimum',op_max:'Maximum',
+column:'Column',apply:'Apply',undo:'Undo',log:'Change log',log_empty:'No change yet.',too_missing:'Over 50 % missing — consider dropping: {c}',
+l_convert:'{c} converted to {t} ({n} missing)',l_drop:'Dropped {c}',l_dups:'{n} duplicate rows removed',l_harm:'{n} categorical values harmonised',l_repl:'{n} values replaced by “{v}” in {c}',l_range:'{n} values of {c} set to missing',
+split:'Split and transform',split_sub:'Every parameter below is learned on the training set only, then applied to the test set.',
+imp:'Numeric imputation',median:'Median',mean:'Mean',out:'Outliers (IQR rule)',o_none:'Keep',o_cap:'Cap',o_remove:'Remove',scale:'Scaling',standard:'Standard',minmax:'Min–max',s_none:'None',
+testsize:'Test size',strat:'Stratify by class',seed:'Random seed',prepare:'Prepare data',prepared:'Data prepared: models reset',
+bad_target:'“{t}” is continuous ({n} distinct values): choose a categorical target.',
+pipe:'Pipeline',fit_train:'fitted on train',st_split:'Split',st_imp:'Impute',st_out:'Outliers',st_enc:'One-hot encode',st_scale:'Scale',
+d_split:'{a} train · {b} test',d_strat:'stratified',d_imp:'{m} for {n} numeric, mode for {k} categorical',d_out_none:'kept as they are',d_out_cap:'capped to Q1 − 1.5·IQR, Q3 + 1.5·IQR',d_out_rm:'{n} train rows removed',d_enc:'{a} categorical → {b} binary columns',d_scale:'{m} on {n} numeric columns',d_none:'none',
+train_rows:'Training rows',test_rows:'Test rows',enc_feats:'Encoded features',balance:'Class balance',train_set:'Train',test_set:'Test',
+enc_prev:'Encoded training matrix',
+stale:'The dataset or target changed since the last preparation. Prepare the data again to use the changes.',
+need_prep:'Prepare the data first',need_prep_d:'Choose a target and split the dataset on the preprocessing page.',go_prep:'Open preprocessing',
+need_model:'No trained model yet',need_model_d:'Train at least one classifier to evaluate and predict.',go_train:'Open classification',
+knn_d:'Majority vote among the k nearest training points (Euclidean distance on scaled features).',nb_d:'Bayes’ rule with the naive assumption that attributes are independent given the class.',c45_d:'Entropy and gain ratio, as in Quinlan’s C4.5: favours informative, balanced splits.',cart_d:'Gini impurity with binary splits, as in CART (Breiman et al.).',
+kcurve:'Choosing k',kcurve_sub:'Accuracy from 5-fold cross-validation on the training set',bestk:'best k = {k}',k:'Neighbours k',
+nb_var:'Variant',nb_g:'Gaussian',nb_m:'Mixed',nb_g_d:'Gaussian likelihood on numeric attributes.',nb_m_d:'Gaussian on numeric attributes, Bernoulli on one-hot attributes.',nbname:'Naive Bayes',
+dcurve:'Choosing the depth',dcurve_sub:'Accuracy by maximum depth — the best depth is chosen by cross-validation, never on the test set',bestd:'best depth = {d}',depth:'Maximum depth',depth_s:'depth',
+acc_train:'Train',acc_cv:'Cross-validation',acc_test:'Test',gap:'Train/test gap of {g}: risk of overfitting.',gap_ok:'Train/test gap of {g}.',
+train:'Train model',trained:'{m} trained',registry:'Trained models',reg_empty:'No model yet.',remove:'Remove',evaluate:'Compare on the test set',
+tree:'Decision tree',tree_sub:'{m} · thresholds shown in original units',samples:'{n} samples',
+board:'Leaderboard',board_sub:'Weighted metrics on {n} test observations · select a model for details',best:'best F1',
+accuracy:'Accuracy',precision:'Precision',recall:'Recall',f1:'F1-score',model:'Model',
+cm:'Confusion matrix',cm_sub:'Rows: true class · columns: predicted class',report:'Per-class report',support:'Support',class:'Class',wavg:'Weighted average',
+roc:'ROC curves',roc_sub:'One-vs-rest, area under the curve in the legend',cmp_t:'Model comparison',cmp_fig:'Algorithm comparison',best_by:'Best model by {c}: {m}',detail:'Model details',perf:'Performance metrics {m}',measure:'Metric',value:'Value',cm_raw:'Confusion matrix (rows = true class, columns = predicted class)',cm_t:'Confusion matrix {m}',pred_l:'Predicted label',true_l:'True label',macro:'Macro average',chance:'Chance',score:'Score',roc_t:'ROC curves - {m}',fpr:'False positive rate',tpr:'True positive rate',auc:'AUC',
+newobs:'New observation',newobs_sub:'Raw values, before preprocessing — the result updates as you type.',reset:'Reset to typical values',
+result:'Prediction',with:'with {m}',proba:'Probability by class',votes:'Every model',predicted:'Predicted',conf:'Confidence',
+loaded:'{f} loaded: {r} rows, {c} columns',readerr:'This file could not be read. Use a CSV (comma or semicolon) or an ARFF file.',undone:'Last change undone'},
+fr:{bsub:'Atelier de data mining',navh:'Espace de travail',drop:'Déposez un fichier CSV ou ARFF',crumb:'Atelier de data mining',
+v_explore:'Exploration',v_prepare:'Prétraitement',v_train:'Classification',v_evaluate:'Évaluation',v_predict:'Prédiction',
+t_explore:'Exploration des données',t_prepare:'Prétraitement',t_train:'Classification',t_evaluate:'Évaluation des modèles',t_predict:'Prédiction',
+s_explore:'Observations, distributions et qualité des données.',s_prepare:'Nettoyer le jeu de données, puis le séparer et le transformer sans fuite de données.',s_train:'Régler et entraîner les classifieurs KNN, Naïve Bayes, C4.5 et CART.',s_evaluate:'Comparer les modèles entraînés sur le jeu de test.',s_predict:'Classer une nouvelle observation avec chaque modèle entraîné.',
+import:'Importer un fichier',samples:'Jeu de données',sm_clinic:'Risque clinique — exemple',sm_housing:'Gammes de logements — exemple',
+rowscols:'{r} lignes · {c} colonnes',made:'Tous les algorithmes tournent dans le navigateur, codés de zéro en JavaScript.',
+kpi_obs:'Observations',kpi_attr:'Attributs',kpi_cls:'Classes',kpi_miss:'Valeurs manquantes',kpi_dup:'{n} lignes dupliquées',kpi_num:'{a} numériques · {b} catégoriels',kpi_target:'Cible : {t}',kpi_misspct:'{p} des cellules',
+proj:'Projection des observations',proj_sub:'Points colorés selon la cible « {t} »',proj_note:'{n} points affichés dont les deux coordonnées sont connues.',
+dist:'Distribution des classes',target:'Cible',other:'Autres',obs:'observations',
+profile:'Profil des attributs',profile_sub:'Sélectionnez une ligne pour tracer sa distribution.',
+th_attr:'Attribut',th_type:'Type',th_miss:'Manquants',th_uniq:'Uniques',th_mean:'Moyenne',th_std:'Écart-type',th_min:'Min',th_med:'Médiane',th_max:'Max',
+num:'numérique',cat:'catégoriel',top:'Plus fréquent : {v} ({n})',
+hist:'Distribution de {c}',hist_sub:'Empilée par classe',count:'Effectif',
+corr:'Matrice de corrélation',corr_sub:'r de Pearson entre attributs numériques',
+miss_t:'Valeurs manquantes et doublons',miss_sub:'Valeurs manquantes par attribut',miss_none:'Aucune valeur manquante.',dup_rows:'Nombre de lignes dupliquées : {n}',missing_v:'<manquant>',freq:'Fréquence',
+catd:'Attributs catégoriels',catd_sub:'Effectifs et fréquences des valeurs',five:'Les 5 valeurs et les box plots',five_sub:'Les attributs binaires 0/1 sont exclus : leur IQR n’a pas de sens',q1:'Q1',q3:'Q3',iqr:'IQR',outl:'Aberrantes (IQR)',
+hists:'Histogrammes',hists_sub:'30 classes avec estimation de densité (KDE)',corr_hi:'Paires très corrélées (|r| ≥ 0,8) :',none:'aucune',
+preview:'Aperçu des données',preview_sub:'{n} premières lignes sur {m}',
+synth:'Données d’exemple générées dans le navigateur pour illustrer la chaîne ; importez votre propre fichier à tout moment.',
+clean:'Nettoyer le jeu de données',clean_sub:'Ces opérations s’appliquent à tout le jeu, avant la séparation Train / Test.',
+op_convert:'Convertir une colonne',op_convert_d:'Les valeurs illisibles comme nombres deviennent manquantes.',op_to:'Nouveau type',
+op_drop:'Supprimer des colonnes',op_drop_d:'Identifiants ou attributs qui trahissent la cible.',op_dups:'Supprimer les doublons',op_dups_d:'{n} lignes identiques trouvées.',
+op_harm:'Harmoniser les catégories',op_harm_d:'Supprime les espaces et met en minuscules, pour que « F » et « f » se rejoignent.',
+op_repl:'Remplacer des valeurs',op_repl_d:'Fusionner les écritures d’une même catégorie.',op_with:'Remplacer par',
+op_range:'Valeurs impossibles → manquantes',op_range_d:'Les valeurs hors de l’intervalle plausible deviennent manquantes.',op_min:'Minimum',op_max:'Maximum',
+column:'Colonne',apply:'Appliquer',undo:'Annuler',log:'Historique',log_empty:'Aucune modification.',too_missing:'Plus de 50 % de manquants — à supprimer ? {c}',
+l_convert:'{c} converti en {t} ({n} manquants)',l_drop:'Colonnes supprimées : {c}',l_dups:'{n} doublons supprimés',l_harm:'{n} valeurs catégorielles harmonisées',l_repl:'{n} valeurs remplacées par « {v} » dans {c}',l_range:'{n} valeurs de {c} rendues manquantes',
+split:'Séparer et transformer',split_sub:'Chaque paramètre ci-dessous est appris sur le Train uniquement, puis appliqué au Test.',
+imp:'Imputation numérique',median:'Médiane',mean:'Moyenne',out:'Valeurs aberrantes (IQR)',o_none:'Garder',o_cap:'Plafonner',o_remove:'Supprimer',scale:'Normalisation',standard:'Standard',minmax:'Min–max',s_none:'Aucune',
+testsize:'Taille du Test',strat:'Stratifier selon la classe',seed:'Graine aléatoire',prepare:'Préparer les données',prepared:'Données préparées : modèles réinitialisés',
+bad_target:'« {t} » est continue ({n} valeurs distinctes) : choisissez une cible catégorielle.',
+pipe:'Chaîne de traitement',fit_train:'appris sur le Train',st_split:'Séparation',st_imp:'Imputation',st_out:'Aberrantes',st_enc:'Encodage one-hot',st_scale:'Normalisation',
+d_split:'{a} Train · {b} Test',d_strat:'stratifié',d_imp:'{m} pour {n} numériques, mode pour {k} catégoriels',d_out_none:'conservées telles quelles',d_out_cap:'plafonnées à Q1 − 1,5·IQR, Q3 + 1,5·IQR',d_out_rm:'{n} lignes du Train supprimées',d_enc:'{a} catégoriels → {b} colonnes binaires',d_scale:'{m} sur {n} colonnes numériques',d_none:'aucune',
+train_rows:'Lignes Train',test_rows:'Lignes Test',enc_feats:'Attributs encodés',balance:'Équilibre des classes',train_set:'Train',test_set:'Test',
+enc_prev:'Matrice d’entraînement encodée',
+stale:'Le jeu de données ou la cible a changé depuis la dernière préparation. Préparez à nouveau les données pour en tenir compte.',
+need_prep:'Préparez d’abord les données',need_prep_d:'Choisissez une cible et séparez le jeu sur la page de prétraitement.',go_prep:'Ouvrir le prétraitement',
+need_model:'Aucun modèle entraîné',need_model_d:'Entraînez au moins un classifieur pour évaluer et prédire.',go_train:'Ouvrir la classification',
+knn_d:'Vote majoritaire parmi les k plus proches voisins du Train (distance euclidienne sur attributs normalisés).',nb_d:'Règle de Bayes avec l’hypothèse naïve d’indépendance des attributs sachant la classe.',c45_d:'Entropie et ratio de gain, comme le C4.5 de Quinlan : privilégie des coupures informatives et équilibrées.',cart_d:'Indice de Gini et coupures binaires, comme CART (Breiman et al.).',
+kcurve:'Choix de k',kcurve_sub:'Exactitude en validation croisée à 5 plis sur le Train',bestk:'meilleur k = {k}',k:'Nombre de voisins k',
+nb_var:'Variante',nb_g:'Gaussien',nb_m:'Mixte',nb_g_d:'Vraisemblance gaussienne sur les attributs numériques.',nb_m_d:'Gaussienne sur les numériques, Bernoulli sur les attributs one-hot.',nbname:'Naïve Bayes',
+dcurve:'Choix de la profondeur',dcurve_sub:'Exactitude selon la profondeur maximale — la meilleure est choisie par validation croisée, jamais sur le Test',bestd:'meilleure profondeur = {d}',depth:'Profondeur maximale',depth_s:'profondeur',
+acc_train:'Train',acc_cv:'Validation croisée',acc_test:'Test',gap:'Écart Train/Test de {g} : risque de surapprentissage.',gap_ok:'Écart Train/Test de {g}.',
+train:'Entraîner le modèle',trained:'{m} entraîné',registry:'Modèles entraînés',reg_empty:'Aucun modèle.',remove:'Supprimer',evaluate:'Comparer sur le Test',
+tree:'Arbre de décision',tree_sub:'{m} · seuils dans l’unité d’origine',samples:'{n} exemples',
+board:'Classement',board_sub:'Mesures pondérées sur {n} observations de test · sélectionnez un modèle pour le détail',best:'meilleur F1',
+accuracy:'Exactitude',precision:'Précision',recall:'Rappel',f1:'F1-score',model:'Modèle',
+cm:'Matrice de confusion',cm_sub:'Lignes : classe réelle · colonnes : classe prédite',report:'Rapport par classe',support:'Effectif',class:'Classe',wavg:'Moyenne pondérée',
+roc:'Courbes ROC',roc_sub:'Une classe contre les autres, aire sous la courbe dans la légende',cmp_t:'Comparaison des modèles',cmp_fig:'Comparaison des algorithmes',best_by:'Meilleur modèle selon {c} : {m}',detail:'Détail d’un modèle',perf:'Mesures de performance {m}',measure:'Mesure',value:'Valeur',cm_raw:'Matrice de confusion (lignes = classe réelle, colonnes = classe prédite)',cm_t:'Matrice de confusion {m}',pred_l:'Classe prédite',true_l:'Classe réelle',macro:'Moyenne macro',chance:'Hasard',score:'Score',roc_t:'Courbes ROC - {m}',fpr:'Taux de faux positifs',tpr:'Taux de vrais positifs',auc:'AUC',
+newobs:'Nouvelle observation',newobs_sub:'Valeurs brutes, avant prétraitement — le résultat se met à jour pendant la saisie.',reset:'Valeurs typiques',
+result:'Prédiction',with:'avec {m}',proba:'Probabilité par classe',votes:'Tous les modèles',predicted:'Prédit',conf:'Confiance',
+loaded:'{f} chargé : {r} lignes, {c} colonnes',readerr:'Fichier illisible. Utilisez un CSV (virgule ou point-virgule) ou un fichier ARFF.',undone:'Dernière modification annulée'}};
+
+/* ================= state ================= */
+const VIEWS=['explore','prepare','train','evaluate','predict'];
+const S={lang:'en',view:'explore',ds:null,target:null,undo:[],log:[],stale:false,prep:null,models:[],cache:{},
+ cfg:{impute:'median',outliers:'none',scale:'standard',test:.2,stratify:true,seed:42},
+ ui:{sample:'clinic',sx:null,sy:null,hist:null,algo:'knn',nb:'gaussian',em:null,pm:null,tree:null,inp:{},rcol:null,vcol:null}};
+let mid=0,pid=0;
+const t=(k,v={})=>String(T[S.lang][k]??T.en[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const loc=()=>S.lang==='fr'?'fr-FR':'en-US';
+const nf=(x,d)=>{if(x==null||!isFinite(x))return '—';const a=Math.abs(x);const o=d!=null?{maximumFractionDigits:d,minimumFractionDigits:d}:a>=1e6?{notation:'compact',maximumFractionDigits:2}:a>=100?{maximumFractionDigits:0}:a>=10?{maximumFractionDigits:1}:{maximumFractionDigits:3};return new Intl.NumberFormat(loc(),o).format(x)};
+const pct=(x,d=0)=>x==null||!isFinite(x)?'—':new Intl.NumberFormat(loc(),{style:'percent',maximumFractionDigits:d,minimumFractionDigits:d}).format(x);
+
+/* ================= sample data ================= */
+function fromObjects(name,rows,synth){const cols=Object.keys(rows[0]).map(n=>({name:n,type:rows.some(r=>typeof r[n]==='number')?'num':'cat'}));return {name,cols,rows,synth}}
+function clinic(){const r=rng(11),rows=[];const pick=(a,w)=>{let u=r(),i=0;for(;i<w.length-1;i++){if(u<w[i])break;u-=w[i]}return a[i]};
+ for(let i=0;i<640;i++){
+  const age=Math.round(clamp(50+gauss(r)*15,18,90)),sex=r()<.52?'F':'M',smoker=r()<.26?'yes':'no',activity=pick(['low','moderate','high'],[.36,.42,.22]);
+  const bmi=+clamp(25.5+gauss(r)*4.3+(activity==='low'?1.8:activity==='high'?-1.6:0),16,48).toFixed(1);
+  const bp=Math.round(104+age*.42+(bmi-25)*1.2+(smoker==='yes'?6:0)+gauss(r)*12);
+  const glucose=Math.round(84+(bmi-25)*2.1+age*.28+gauss(r)*15);
+  const chol=Math.round(160+age*.7+(sex==='M'?8:0)+gauss(r)*30);
+  const sc=(age-50)/15*.9+(bmi-25.5)/4.3*.85+(bp-129)/15*.8+(glucose-104)/18*.9+(chol-198)/32*.35+(smoker==='yes'?1.1:0)+(activity==='low'?.45:activity==='high'?-.55:0)+gauss(r)*.75;
+  rows.push({age,sex,bmi,systolic_bp:bp,glucose,cholesterol:chol,smoker,activity,risk:sc<-.9?'low':sc<1.6?'medium':'high'})}
+ rows.forEach((o,i)=>{const u=r();if(u<.045)o.glucose=null;else if(u<.08)o.bmi=null;else if(u<.095)o.cholesterol=null;else if(u<.105)o.activity=null;
+  if(i%41===5)o.sex=o.sex==='F'?' f':'m ';if(i%67===9)o.smoker='Yes';if(i%113===20)o.age=i%2?-1:199});
+ for(let i=0;i<6;i++)rows.push({...rows[i*37+3]});
+ return fromObjects('clinic_risk.csv',rows,true)}
+function housing(){const r=rng(5),rows=[];
+ for(let i=0;i<545;i++){
+  const area=Math.round(clamp(Math.exp(8.42+gauss(r)*.36),1650,16200)/10)*10;
+  const bedrooms=Math.round(clamp(1.4+area/2700+gauss(r)*.7,1,6)),bathrooms=Math.round(clamp(.6+bedrooms*.3+gauss(r)*.5,1,4));
+  const stories=Math.round(clamp(.6+r()*3.2,1,4)),parking=Math.floor(r()*3.6);
+  const mainroad=r()<.86?'yes':'no',guestroom=r()<.18?'yes':'no',airconditioning=r()<.32?'yes':'no',furnishing=r()<.26?'furnished':r()<.55?'semi-furnished':'unfurnished';
+  const price=1.1e6+area*390+bathrooms*7e5+stories*4.2e5+parking*2.6e5+(mainroad==='yes'?4.5e5:0)+(guestroom==='yes'?3e5:0)+(airconditioning==='yes'?8.5e5:0)+(furnishing==='furnished'?4e5:furnishing==='semi-furnished'?1.8e5:0)+gauss(r)*6.5e5;
+  rows.push({area,bedrooms,bathrooms,stories,parking,mainroad,guestroom,airconditioning,furnishing,price})}
+ const s=rows.map(o=>o.price).sort((a,b)=>a-b),a=q(s,1/3),b=q(s,2/3);
+ rows.forEach(o=>{o.tier=o.price<a?'budget':o.price<b?'mid-range':'premium';delete o.price;if(r()<.03)o.parking=null});
+ return fromObjects('housing_tiers.csv',rows,true)}
+
+/* ================= file parsing ================= */
+const NA=new Set(['','na','n/a','nan','null','none','?','-']);
+const isNA=v=>v==null||NA.has(String(v).trim().toLowerCase());
+const numRe=/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i;
+const toNum=(v,dec)=>{if(typeof v==='number')return v;let s=String(v).trim().replace(/\s/g,'');if(dec)s=s.replace(',','.');return numRe.test(s)?+s:null};
+function parseCSV(text){text=text.replace(/^﻿/,'');const first=text.split(/\r?\n/,1)[0];let del=',',best=-1;
+ for(const c of [',',';','\t','|']){const n=first.split(c).length;if(n>best){best=n;del=c}}
+ const rows=[];let row=[],f='',qt=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(qt){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else qt=false}else f+=ch}
+  else if(ch==='"')qt=true;else if(ch===del){row.push(f);f=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}
+ if(f!==''||row.length){row.push(f);rows.push(row)}
+ return {rows:rows.filter(r=>r.some(v=>v.trim()!=='')),del}}
+function parseARFF(text){const header=[],data=[];let inData=false;
+ for(let line of text.split(/\r?\n/)){line=line.trim();if(!line||line[0]==='%')continue;
+  if(inData){data.push(line.split(',').map(s=>s.trim().replace(/^['"]|['"]$/g,'')));continue}
+  const l=line.toLowerCase();if(l.startsWith('@attribute')){const m=line.match(/^@attribute\s+(?:'([^']*)'|"([^"]*)"|(\S+))/i);if(m)header.push(m[1]??m[2]??m[3])}else if(l.startsWith('@data'))inData=true}
+ return {header,data}}
+function build(name,header,data,dec){const seen={};
+ header=header.map((h,j)=>{h=String(h).trim()||'col'+(j+1);if(seen[h])h=h+'_'+(++seen[h]);else seen[h]=1;return h});
+ const cols=header.map((n,j)=>{let k=0,ok=0;for(const r of data){const v=r[j];if(isNA(v))continue;k++;if(toNum(v,dec)!=null)ok++}return {name:n,type:k&&ok/k>=.9?'num':'cat'}});
+ const rows=data.map(r=>{const o={};cols.forEach((c,j)=>{const v=r[j];o[c.name]=isNA(v)?null:c.type==='num'?toNum(v,dec):String(v)});return o});
+ return {name,cols,rows,synth:false}}
+
+/* ================= dataset utilities ================= */
+const uniq=(ds,n)=>new Set(ds.rows.map(r=>r[n]).filter(v=>v!=null)).size;
+function guessTarget(ds){for(let i=ds.cols.length-1;i>=0;i--){const c=ds.cols[i],u=uniq(ds,c.name);if(u>=2&&(c.type==='cat'&&u<=20||c.type==='num'&&u<=10))return c.name}return ds.cols.at(-1).name}
+function classOrder(ds,tg){const m=new Map();for(const r of ds.rows){const v=r[tg];if(v==null)continue;const k=String(v);m.set(k,(m.get(k)||0)+1)}return [...m].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count||(a.label<b.label?-1:1))}
+const countDups=ds=>{const s=new Set();let d=0;for(const r of ds.rows){const k=JSON.stringify(ds.cols.map(c=>r[c.name]));s.has(k)?d++:s.add(k)}return d};
+function badTarget(){const c=S.ds.cols.find(c=>c.name===S.target);if(!c)return t('bad_target',{t:S.target,n:0});const u=uniq(S.ds,c.name);return c.type==='num'&&u>20||u<2?t('bad_target',{t:c.name,n:u}):''}
+function pickAxes(keep){const nums=S.ds.cols.filter(c=>c.type==='num'&&c.name!==S.target).map(c=>c.name);const ok=n=>nums.includes(n);
+ if(!keep||!ok(S.ui.sx))S.ui.sx=nums[0]??null;if(!keep||!ok(S.ui.sy))S.ui.sy=nums.find(n=>n!==S.ui.sx)??nums[0]??null;
+ if(!keep||!S.ds.cols.some(c=>c.name===S.ui.hist))S.ui.hist=nums[0]??S.ds.cols[0].name}
+function setData(ds){S.ds=ds;S.target=guessTarget(ds);S.undo=[];S.log=[];S.prep=null;S.models=[];S.cache={};S.stale=false;S.ui.tree=S.ui.em=S.ui.pm=null;S.ui.inp={};pickAxes(false)}
+
+/* ================= preprocessing (fit on train only) ================= */
+function folds(n,k,seed){const idx=shuffle([...Array(n).keys()],rng(seed+7));return [...Array(k)].map((_,f)=>idx.filter((_,i)=>i%k===f))}
+function prepare(){const ds=S.ds,cfg={...S.cfg},tg=S.target;
+ const classes=classOrder(ds,tg).map(c=>c.label);
+ const all=ds.rows.filter(r=>r[tg]!=null),y=all.map(r=>classes.indexOf(String(r[tg])));
+ const idx=shuffle(all.map((_,i)=>i),rng(cfg.seed)),te=new Set();
+ if(cfg.stratify){const by=classes.map(()=>[]);idx.forEach(i=>by[y[i]].push(i));by.forEach(g=>g.slice(0,Math.round(g.length*cfg.test)).forEach(i=>te.add(i)))}
+ else idx.slice(0,Math.round(idx.length*cfg.test)).forEach(i=>te.add(i));
+ const tr=idx.filter(i=>!te.has(i)),ts=idx.filter(i=>te.has(i));
+ const feats=ds.cols.filter(c=>c.name!==tg),num=feats.filter(c=>c.type==='num'),cat=feats.filter(c=>c.type==='cat'),N={},C={};
+ let filled=0;
+ for(const c of num){const v=tr.map(i=>all[i][c.name]).filter(x=>x!=null).sort((a,b)=>a-b);filled+=tr.length-v.length;
+  const fill=!v.length?0:cfg.impute==='mean'?mean(v):q(v,.5);const f=tr.map(i=>all[i][c.name]??fill).sort((a,b)=>a-b);const q1=q(f,.25),q3=q(f,.75);
+  N[c.name]={fill,lo:q1-1.5*(q3-q1),hi:q3+1.5*(q3-q1),a:0,b:1}}
+ for(const c of cat){const cnt={};tr.forEach(i=>{const v=all[i][c.name];if(v!=null){cnt[v]=(cnt[v]||0)+1}else filled++});const cats=Object.keys(cnt).sort();
+  C[c.name]={mode:cats.reduce((a,b)=>cnt[b]>cnt[a]?b:a,cats[0])??'',cats:cats.length?cats:['']}}
+ const clean=o=>{const z={};for(const c of num){let v=o[c.name];v=v==null||v===''||isNaN(v)?N[c.name].fill:+v;if(cfg.outliers==='cap')v=clamp(v,N[c.name].lo,N[c.name].hi);z[c.name]=v}
+  for(const c of cat){const v=o[c.name];z[c.name]=v==null||v===''?C[c.name].mode:String(v)}return z};
+ let trC=tr.map(i=>clean(all[i])),trY=tr.map(i=>y[i]),removed=0;
+ if(cfg.outliers==='remove'){const keep=trC.map(z=>num.every(c=>z[c.name]>=N[c.name].lo&&z[c.name]<=N[c.name].hi));const k=keep.filter(Boolean).length;
+  if(k>=10){removed=trC.length-k;trC=trC.filter((_,i)=>keep[i]);trY=trY.filter((_,i)=>keep[i])}}
+ for(const c of num){const v=trC.map(z=>z[c.name]);
+  if(cfg.scale==='standard'){const m=mean(v);N[c.name].a=m;N[c.name].b=Math.sqrt(mean(v.map(x=>(x-m)**2)))||1}
+  else if(cfg.scale==='minmax'){let mn=Infinity,mx=-Infinity;v.forEach(x=>{mn=Math.min(mn,x);mx=Math.max(mx,x)});N[c.name].a=mn;N[c.name].b=(mx-mn)||1}}
+ const fe=[...num.map(c=>({name:c.name,kind:'num',src:c.name})),...cat.flatMap(c=>C[c.name].cats.map(v=>({name:c.name+' = '+v,kind:'bin',src:c.name,val:v})))];
+ const enc=z=>[...num.map(c=>(z[c.name]-N[c.name].a)/N[c.name].b),...cat.flatMap(c=>C[c.name].cats.map(v=>z[c.name]===v?1:0))];
+ return {id:++pid,target:tg,classes,feats:fe,num,cat,N,C,cfg,removed,filled,
+  Xtr:trC.map(enc),ytr:trY,Xte:ts.map(i=>enc(clean(all[i]))),yte:ts.map(i=>y[i]),transform:o=>enc(clean(o))}}
+
+/* ================= models ================= */
+const dist2=(a,b)=>{let s=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];s+=d*d}return s};
+function knnProba(m,X){const k=Math.min(m.k,m.X.length);return X.map(x=>{const d=m.X.map((r,i)=>[dist2(r,x),m.y[i]]).sort((a,b)=>a[0]-b[0]);const p=new Array(m.nc).fill(0);for(let i=0;i<k;i++)p[d[i][1]]++;return p.map(v=>v/k)})}
+function kCurve(){const P=S.prep;if(S.cache.k)return S.cache.k;
+ let ids=[...P.Xtr.keys()];if(ids.length>1500)ids=shuffle(ids,rng(3)).slice(0,1500);
+ const n=ids.length,nc=P.classes.length,F=folds(n,5,P.cfg.seed),K=Math.max(1,Math.min(20,n-Math.ceil(n/5)-1)),hit=new Array(K).fill(0);
+ for(const f of F){const inF=new Set(f),trn=[...Array(n).keys()].filter(i=>!inF.has(i));
+  for(const v of f){const x=P.Xtr[ids[v]],d=trn.map(i=>[dist2(P.Xtr[ids[i]],x),P.ytr[ids[i]]]).sort((a,b)=>a[0]-b[0]),votes=new Array(nc).fill(0);
+   for(let k=1;k<=K;k++){votes[d[k-1][1]]++;if(argmax(votes)===P.ytr[ids[v]])hit[k-1]++}}}
+ const acc=hit.map(h=>h/n);return S.cache.k={ks:acc.map((_,i)=>i+1),acc,best:argmax(acc)+1,K}}
+function fitNB(P,variant){const X=P.Xtr,y=P.ytr,nc=P.classes.length,kinds=P.feats.map(f=>f.kind);
+ let g=kinds.flatMap((k,j)=>k==='num'?[j]:[]),b=variant==='mixed'?kinds.flatMap((k,j)=>k==='bin'?[j]:[]):[];
+ if(!g.length&&!b.length)b=kinds.map((_,j)=>j);
+ let mv=0;for(const j of g){const v=X.map(r=>r[j]),m=mean(v);mv=Math.max(mv,mean(v.map(x=>(x-m)**2)))}const eps=1e-9*(mv||1);
+ const cls=[...Array(nc)].map((_,c)=>{const R=X.filter((_,i)=>y[i]===c),n=R.length;
+  return {n,prior:n/X.length,mu:g.map(j=>n?mean(R.map(r=>r[j])):0),va:g.map(j=>{if(!n)return 1;const v=R.map(r=>r[j]),m=mean(v);return mean(v.map(x=>(x-m)**2))+eps}),pb:b.map(j=>(R.reduce((s,r)=>s+(r[j]>.5?1:0),0)+1)/(n+2))}});
+ return {g,b,cls}}
+function nbProba(m,X){return X.map(x=>{const ll=m.cls.map(c=>{if(!c.n)return -Infinity;let s=Math.log(c.prior);
+  m.g.forEach((j,k)=>{s+=-.5*Math.log(2*Math.PI*c.va[k])-(x[j]-c.mu[k])**2/(2*c.va[k])});
+  m.b.forEach((j,k)=>{s+=Math.log(x[j]>.5?c.pb[k]:1-c.pb[k])});return s});
+ const mx=Math.max(...ll),e=ll.map(v=>Math.exp(v-mx)),z=e.reduce((a,b)=>a+b,0);return e.map(v=>v/z)})}
+function fitTree(X,y,nc,crit){const d=X[0]?.length||0;let nid=0,maxD=0;
+ const H=crit==='gini'?(c,n)=>{let s=1;for(const v of c){const p=v/n;s-=p*p}return s}:(c,n)=>{let s=0;for(const v of c)if(v){const p=v/n;s-=p*Math.log2(p)}return s};
+ function grow(idx,depth){const c=new Array(nc).fill(0);for(const i of idx)c[y[i]]++;const n=idx.length;
+  const nd={id:nid++,n,c,cls:argmax(c),depth};maxD=Math.max(maxD,depth);const imp=H(c,n);
+  if(imp<=1e-12||n<2||depth>=24)return nd;
+  const cand=[];
+  for(let j=0;j<d;j++){const s=idx.slice().sort((a,b)=>X[a][j]-X[b][j]),L=new Array(nc).fill(0),R=c.slice();let bg=1e-12,bt=0,bl=0;
+   for(let k=0;k<n-1;k++){const yi=y[s[k]];L[yi]++;R[yi]--;const v1=X[s[k]][j],v2=X[s[k+1]][j];if(v1===v2)continue;
+    const nl=k+1,nr=n-nl,gn=imp-nl/n*H(L,nl)-nr/n*H(R,nr);if(gn>bg){bg=gn;bt=(v1+v2)/2;bl=nl}}
+   if(bl)cand.push({j,g:bg,t:bt,nl:bl})}
+  if(!cand.length)return nd;
+  let best=cand[0];
+  if(crit==='c45'){const avg=mean(cand.map(x=>x.g));let br=-1;for(const x of cand){if(x.g<avg-1e-12)continue;const pl=x.nl/n,pr=1-pl,si=-(pl*Math.log2(pl)+pr*Math.log2(pr)),gr=x.g/si;if(gr>br){br=gr;best=x}}}
+  else for(const x of cand)if(x.g>best.g)best=x;
+  const li=[],ri=[];for(const i of idx)(X[i][best.j]<=best.t?li:ri).push(i);
+  if(!li.length||!ri.length)return nd;
+  Object.assign(nd,{f:best.j,t:best.t,g:best.g,l:grow(li,depth+1),r:grow(ri,depth+1)});return nd}
+ const root=grow(X.map((_,i)=>i),0);return {root,depth:maxD}}
+const leafOf=(nd,x,lim=Infinity)=>{while(nd.l&&nd.depth<lim)nd=x[nd.f]<=nd.t?nd.l:nd.r;return nd};
+function treeCurve(crit){const P=S.prep;if(S.cache[crit])return S.cache[crit];const nc=P.classes.length,X=P.Xtr,y=P.ytr,n=X.length;
+ const full=fitTree(X,y,nc,crit),D=Math.max(1,Math.min(full.depth,15));
+ const fs=folds(n,5,P.cfg.seed).map(f=>{const inF=new Set(f),tri=[...Array(n).keys()].filter(i=>!inF.has(i));return {f,tr:fitTree(tri.map(i=>X[i]),tri.map(i=>y[i]),nc,crit)}});
+ const acc=(XX,yy,d)=>XX.length?XX.filter((x,i)=>leafOf(full.root,x,d).cls===yy[i]).length/XX.length:NaN;
+ const rows=[];for(let d=1;d<=D;d++){let ok=0;fs.forEach(({f,tr})=>f.forEach(i=>{if(leafOf(tr.root,X[i],d).cls===y[i])ok++}));rows.push({d,tr:acc(X,y,d),cv:ok/n,te:acc(P.Xte,P.yte,d)})}
+ let b=0;rows.forEach((r,i)=>{if(r.cv>rows[b].cv+1e-9)b=i});
+ return S.cache[crit]={full,rows,best:rows[b].d,D}}
+function probaOf(M,X){return M.type==='knn'?knnProba(M.m,X):M.type==='nb'?nbProba(M.m,X):X.map(x=>{const l=leafOf(M.m.root,x,M.m.limit);return l.c.map(v=>v/l.n)})}
+function metrics(yt,pr,nc){const yp=pr.map(argmax),cm=[...Array(nc)].map(()=>new Array(nc).fill(0));yt.forEach((y,i)=>cm[y][yp[i]]++);
+ const per=cm.map((row,c)=>{const tp=row[c],s=row.reduce((a,b)=>a+b,0),pc=cm.reduce((a,r)=>a+r[c],0),p=pc?tp/pc:0,r=s?tp/s:0;return {p,r,f:p+r?2*p*r/(p+r):0,s}});
+ const n=yt.length||1,w=k=>per.reduce((a,x)=>a+x[k]*x.s,0)/n;
+ return {acc:yt.filter((y,i)=>y===yp[i]).length/n,prec:w('p'),rec:w('r'),f1:w('f'),cm,per}}
+function roc(yt,pr,c){const pts=yt.map((y,i)=>[pr[i][c],y===c]).sort((a,b)=>b[0]-a[0]),pos=pts.filter(p=>p[1]).length,neg=pts.length-pos;if(!pos||!neg)return null;
+ const out=[[0,0]];let tp=0,fp=0;pts.forEach((p,i)=>{p[1]?tp++:fp++;if(i===pts.length-1||pts[i+1][0]!==p[0])out.push([fp/neg,tp/pos])});
+ let auc=0;for(let i=1;i<out.length;i++)auc+=(out[i][0]-out[i-1][0])*(out[i][1]+out[i-1][1])/2;return {pts:out,auc}}
+function addModel(type,params){const P=S.prep,nc=P.classes.length;let m;
+ if(type==='knn')m={X:P.Xtr,y:P.ytr,k:params.k,nc};else if(type==='nb')m=fitNB(P,params.v);else m={root:treeCurve(type).full.root,limit:params.d};
+ const M={id:++mid,type,params,m};M.pr=probaOf(M,P.Xte);M.ev=metrics(P.yte,M.pr,nc);
+ const key=type+JSON.stringify(params);S.models=S.models.filter(x=>x.type+JSON.stringify(x.params)!==key);S.models.push(M);return M}
+const mname=M=>M.type==='knn'?`KNN · k = ${M.params.k}`:M.type==='nb'?`${t('nbname')} · ${t(M.params.v==='mixed'?'nb_m':'nb_g')}`:`${M.type==='c45'?'C4.5':'CART'} · ${t('depth_s')} ${M.params.d}`;
+function autoRun(){if(badTarget()||S.ds.rows.length>2500)return;S.prep=prepare();if(!S.prep.feats.length||S.prep.Xtr.length<10){S.prep=null;return}
+ addModel('knn',{k:kCurve().best});addModel('nb',{v:'gaussian'});addModel('c45',{d:treeCurve('c45').best});const c=addModel('gini',{d:treeCurve('gini').best});S.ui.tree=c.id}
+
+/* ================= chart primitives ================= */
+function ticks(min,max,n=5){if(!isFinite(min)||!isFinite(max)){min=0;max=1}if(min===max){min-=1;max+=1}const st0=(max-min)/n,mag=10**Math.floor(Math.log10(st0)),e=st0/mag,st=(e>=7.5?10:e>=3.5?5:e>=1.5?2:1)*mag;
+ const lo=Math.floor(min/st)*st,hi=Math.ceil(max/st)*st,tk=[];for(let v=lo;v<=hi+st/2;v+=st)tk.push(+v.toFixed(10));return {lo,hi,t:tk}}
+function axes(X,Y,fx,fy,W,H,m,xl,yl,yf=nf,xf=nf){let s='';
+ for(const v of Y.t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${fy(v)}" y2="${fy(v)}"/><text x="${m.l-8}" y="${fy(v)+4}" text-anchor="end">${yf(v)}</text>`;
+ for(const v of X.t)s+=`<text x="${fx(v)}" y="${H-m.b+18}" text-anchor="middle">${xf(v)}</text>`;
+ s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}"/>`;
+ if(xl)s+=`<text class="lab" x="${W-m.r}" y="${H-2}" text-anchor="end">${esc(xl)}</text>`;
+ if(yl)s+=`<text class="lab" x="${m.l}" y="10">${esc(yl)}</text>`;return s}
+const tip=$('#tip');
+function tipShow(lines,e){tip.innerHTML=lines.map((l,i)=>i?`<div>${esc(l)}</div>`:`<b>${esc(l)}</b>`).join('');tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.transform=`translate(${x}px,${y}px)`}
+const tipHide=()=>{tip.hidden=true};
+function near(svg,P,lines){const hl=svg.querySelector('.hl');
+ svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let bi=-1,bd=196;P.forEach((p,i)=>{const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;bi=i}});
+  if(bi<0){hl.setAttribute('cx',-99);tipHide();return}const p=P[bi];hl.setAttribute('cx',p.x);hl.setAttribute('cy',p.y);tipShow(lines(p),e)};
+ svg.onpointerleave=()=>{hl.setAttribute('cx',-99);tipHide()}}
+function lineChart(el,o){const W=el.clientWidth,H=el.clientHeight;if(!W)return;const lab=o.series.length>1;
+ const m={l:48,r:lab?120:16,t:24,b:40},xs=o.xs,x0=xs[0],x1=xs.length>1?xs.at(-1):x0+1;
+ const vals=o.series.flatMap(s=>s.v).filter(v=>v!=null&&isFinite(v)),Y=ticks(Math.min(...vals),Math.max(...vals),4);if(Y.hi>1&&Y.lo<1&&Math.max(...vals)<=1)Y.hi=1,Y.t=Y.t.filter(v=>v<=1);
+ const fx=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),fy=v=>H-m.b-(v-Y.lo)/(Y.hi-Y.lo)*(H-m.t-m.b);
+ const step=Math.max(1,Math.ceil(xs.length/Math.max(2,Math.floor((W-m.l-m.r)/44))));
+ let s=axes({t:xs.filter((_,i)=>i%step===0)},Y,fx,fy,W,H,m,o.xl,'',v=>pct(v));
+ if(o.mark!=null){const x=fx(o.mark);s+=`<line class="mark" x1="${x}" x2="${x}" y1="${m.t-6}" y2="${H-m.b}"/><text class="dl" x="${x+(x>W*.7?-6:6)}" y="${m.t-10}" text-anchor="${x>W*.7?'end':'start'}">${esc(o.markLabel)}</text>`}
+ o.series.forEach(se=>{const d=se.v.map((v,i)=>`${i?'L':'M'}${fx(xs[i]).toFixed(1)},${fy(v).toFixed(1)}`).join('');s+=`<path class="ln" d="${d}" style="stroke:${se.color}"/>`});
+ if(lab){const ends=o.series.map(se=>({n:se.name,c:se.color,y:fy(se.v.at(-1)),y0:fy(se.v.at(-1))})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)ends[i].y=Math.max(ends[i].y,ends[i-1].y+15);
+  ends.forEach(e=>{s+=`<circle cx="${fx(x1)}" cy="${e.y0}" r="3.5" style="fill:${e.c}"/><text class="dl" x="${fx(x1)+10}" y="${e.y+4}">${esc(e.n)}</text>`})}
+ if(o.mark!=null)o.series.forEach(se=>{const i=xs.indexOf(o.mark);if(i>=0)s+=`<circle class="pt" cx="${fx(o.mark)}" cy="${fy(se.v[i])}" r="5" style="fill:${se.color}"/>`});
+ s+=`<line class="xh" y1="${m.t}" y2="${H-m.b}" x1="-9999" x2="-9999"/><rect x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent"/>`;
+ el.innerHTML=`<svg width="${W}" height="${H}">${s}</svg>`;const svg=el.firstChild,xh=svg.querySelector('.xh');
+ svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),x=e.clientX-b.left;let i=0;xs.forEach((v,j)=>{if(Math.abs(fx(v)-x)<Math.abs(fx(xs[i])-x))i=j});
+  xh.setAttribute('x1',fx(xs[i]));xh.setAttribute('x2',fx(xs[i]));tipShow([`${o.xl} ${xs[i]}`,...o.series.map(se=>`${se.name}: ${pct(se.v[i],1)}`)],e)};
+ svg.onpointerleave=()=>{xh.setAttribute('x1',-99);xh.setAttribute('x2',-99);tipHide()}}
+
+/* ================= charts ================= */
+const charts={
+ box(el){const c=el.dataset.col,f=fiveNum(c),W=el.clientWidth,H=el.clientHeight;if(!f||!W)return;const m={l:46,r:12,t:30,b:12};
+  const Y=ticks(f.min,f.max,5),fy=v=>H-m.b-(v-Y.lo)/(Y.hi-Y.lo)*(H-m.t-m.b),cx=(m.l+W-m.r)/2,bw=Math.min(70,(W-m.l-m.r)*.45);let s='';
+  for(const v of Y.t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${fy(v)}" y2="${fy(v)}"/><text x="${m.l-8}" y="${fy(v)+4}" text-anchor="end">${nf(v)}</text>`;
+  s+=`<text class="ttl" x="${(m.l+W-m.r)/2}" y="16" text-anchor="middle">${esc(c)}</text>`;
+  s+=`<line class="wk" x1="${cx}" x2="${cx}" y1="${fy(f.whi)}" y2="${fy(f.q3)}"/><line class="wk" x1="${cx}" x2="${cx}" y1="${fy(f.q1)}" y2="${fy(f.wlo)}"/>`;
+  s+=`<line class="wk" x1="${cx-bw/4}" x2="${cx+bw/4}" y1="${fy(f.whi)}" y2="${fy(f.whi)}"/><line class="wk" x1="${cx-bw/4}" x2="${cx+bw/4}" y1="${fy(f.wlo)}" y2="${fy(f.wlo)}"/>`;
+  s+=`<rect class="box" x="${cx-bw/2}" y="${fy(f.q3)}" width="${bw}" height="${Math.max(1,fy(f.q1)-fy(f.q3))}" data-tip="${esc(c)}|min ${nf(f.min)} · ${t('q1')} ${nf(f.q1)}|${t('th_med')} ${nf(f.med)}|${t('q3')} ${nf(f.q3)} · max ${nf(f.max)}|${t('outl')}: ${f.out.length}"/>`;
+  s+=`<line class="wk" x1="${cx-bw/2}" x2="${cx+bw/2}" y1="${fy(f.med)}" y2="${fy(f.med)}" style="stroke-width:2"/>`;
+  s+=f.out.slice(0,400).map(v=>`<path class="fl" d="M${cx},${fy(v)-3.5}l3.5,3.5l-3.5,3.5l-3.5,-3.5z" data-tip="${esc(c)}|${nf(v)}"/>`).join('');
+  el.innerHTML=`<svg width="${W}" height="${H}">${s}</svg>`},
+ hk(el){const c=el.dataset.col,W=el.clientWidth,H=el.clientHeight;if(!W)return;const v=S.ds.rows.map(r=>r[c]).filter(x=>x!=null);if(!v.length)return;
+  let mn=Infinity,mx=-Infinity;v.forEach(x=>{mn=Math.min(mn,x);mx=Math.max(mx,x)});if(mn===mx){mn-=.5;mx+=.5}
+  const k=30,w=(mx-mn)/k,cnt=new Array(k).fill(0);v.forEach(x=>cnt[Math.min(k-1,Math.floor((x-mn)/w))]++);
+  const mu=mean(v),sd=Math.sqrt(mean(v.map(x=>(x-mu)**2))),h=sd*v.length**-.2,smp=v.length>2000?v.filter((_,i)=>i%Math.ceil(v.length/2000)===0):v,sc=v.length/smp.length;
+  const kx=[...Array(101)].map((_,i)=>mn+(mx-mn)*i/100),ky=h>0?kx.map(x=>sc*w/(h*Math.sqrt(2*Math.PI))*smp.reduce((a,xi)=>a+Math.exp(-.5*((x-xi)/h)**2),0)):null;
+  const m={l:42,r:10,t:30,b:28},top=Math.max(...cnt,...(ky||[0])),Y=ticks(0,top,4),X=ticks(mn,mx,Math.max(2,Math.floor(W/90)));
+  const fx=x=>m.l+(x-mn)/(mx-mn)*(W-m.l-m.r),fy=y=>H-m.b-y/Y.hi*(H-m.t-m.b);let s='';
+  for(const y of Y.t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${fy(y)}" y2="${fy(y)}"/><text x="${m.l-6}" y="${fy(y)+4}" text-anchor="end">${nf(y)}</text>`;
+  for(const x of X.t)if(x>=mn-1e-9&&x<=mx+1e-9)s+=`<text x="${fx(x)}" y="${H-m.b+16}" text-anchor="middle">${nf(x)}</text>`;
+  s+=cnt.map((n,i)=>n?`<rect class="hb" x="${fx(mn+i*w)}" y="${fy(n)}" width="${Math.max(1,fx(mn+(i+1)*w)-fx(mn+i*w))}" height="${fy(0)-fy(n)}" data-tip="${nf(mn+i*w)} – ${nf(mn+(i+1)*w)}|${t('count')}: ${n}"/>`:'').join('');
+  if(ky)s+=`<path class="kde" d="${kx.map((x,i)=>`${i?'L':'M'}${fx(x).toFixed(1)},${fy(ky[i]).toFixed(1)}`).join('')}"/>`;
+  s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${fy(0)}" y2="${fy(0)}"/><text class="ttl" x="${(m.l+W-m.r)/2}" y="16" text-anchor="middle">${esc(c)}</text>`;
+  el.innerHTML=`<svg width="${W}" height="${H}">${s}</svg>`},
+ scatter(el){const {sx,sy}=S.ui,tg=S.target,W=el.clientWidth,H=el.clientHeight;if(!W)return;if(!sx||!sy){el.innerHTML=`<p class="note">—</p>`;return}
+  const order=classOrder(S.ds,tg).map(c=>c.label),pts=S.ds.rows.filter(r=>r[sx]!=null&&r[sy]!=null).slice(0,4000);
+  const m={l:54,r:12,t:22,b:40},xv=pts.map(r=>r[sx]),yv=pts.map(r=>r[sy]);
+  const X=ticks(Math.min(...xv),Math.max(...xv),Math.max(2,Math.floor(W/110))),Y=ticks(Math.min(...yv),Math.max(...yv),5);
+  const fx=v=>m.l+(v-X.lo)/(X.hi-X.lo)*(W-m.l-m.r),fy=v=>H-m.b-(v-Y.lo)/(Y.hi-Y.lo)*(H-m.t-m.b);
+  const P=pts.map(r=>({x:fx(r[sx]),y:fy(r[sy]),ci:r[tg]==null?-1:order.indexOf(String(r[tg])),r}));
+  el.innerHTML=`<svg width="${W}" height="${H}" class="near">${axes(X,Y,fx,fy,W,H,m,sx,sy)}${P.map(p=>`<circle class="pt" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" style="fill:${col(p.ci)}"/>`).join('')}<circle class="hl" r="7" cx="-9999" cy="-9999"/></svg>`;
+  near(el.firstChild,P,p=>[`${tg}: ${p.r[tg]??'—'}`,`${sx}: ${nf(p.r[sx])}`,`${sy}: ${nf(p.r[sy])}`])},
+ hist(el){const c=S.ds.cols.find(c=>c.name===S.ui.hist),tg=S.target,W=el.clientWidth,H=el.clientHeight;if(!c||!W)return;
+  const order=classOrder(S.ds,tg).map(o=>o.label),nc=Math.min(order.length,8),ci=r=>{const i=order.indexOf(String(r[tg]));return i<0||i>=8?nc:i};
+  let bins;
+  if(c.type==='num'){const v=S.ds.rows.filter(r=>r[c.name]!=null),mn=Math.min(...v.map(r=>r[c.name])),mx=Math.max(...v.map(r=>r[c.name])),k=clamp(Math.ceil(Math.sqrt(v.length)),5,24),w=(mx-mn)/k||1;
+   bins=[...Array(k)].map((_,i)=>({lab:`${nf(mn+i*w)} – ${nf(mn+(i+1)*w)}`,x:mn+i*w,c:new Array(nc+1).fill(0)}));v.forEach(r=>bins[Math.min(k-1,Math.floor((r[c.name]-mn)/w))].c[ci(r)]++)}
+  else{const cnt=new Map();S.ds.rows.forEach(r=>{const v=r[c.name];if(v==null)return;const k=String(v);if(!cnt.has(k))cnt.set(k,new Array(nc+1).fill(0));cnt.get(k)[ci(r)]++});
+   bins=[...cnt].sort((a,b)=>b[1].reduce((x,y)=>x+y)-a[1].reduce((x,y)=>x+y)).slice(0,14).map(([lab,cc])=>({lab,c:cc}))}
+  const m={l:46,r:8,t:22,b:c.type==='num'?40:58},max=Math.max(1,...bins.map(b=>b.c.reduce((x,y)=>x+y))),Y=ticks(0,max,4),bw=(W-m.l-m.r)/bins.length;
+  const fy=v=>H-m.b-v/Y.hi*(H-m.t-m.b);let s='';
+  for(const v of Y.t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${fy(v)}" y2="${fy(v)}"/><text x="${m.l-8}" y="${fy(v)+4}" text-anchor="end">${nf(v)}</text>`;
+  bins.forEach((b,i)=>{let acc=0;const x=m.l+i*bw+1;b.c.forEach((n,k)=>{if(!n)return;const y0=fy(acc),y1=fy(acc+n);acc+=n;
+   s+=`<rect class="bar" x="${x}" y="${y1}" width="${Math.max(1,bw-2)}" height="${y0-y1}" style="fill:${k<nc?col(k):'var(--muted)'}" data-tip="${esc(b.lab)}|${esc(k<nc?order[k]:t('other'))}: ${n}"/>`})});
+  const lstep=Math.max(1,Math.ceil(bins.length/Math.floor((W-m.l)/(c.type==='num'?70:60))));
+  bins.forEach((b,i)=>{if(i%lstep)return;const x=m.l+i*bw+(c.type==='num'?0:bw/2);const lab=c.type==='num'?nf(b.x):b.lab.length>10?b.lab.slice(0,9)+'…':b.lab;
+   s+=c.type==='num'?`<text x="${x}" y="${H-m.b+18}" text-anchor="middle">${esc(lab)}</text>`:`<text x="${x}" y="${H-m.b+14}" text-anchor="end" transform="rotate(-35 ${x} ${H-m.b+14})">${esc(lab)}</text>`});
+  s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}"/><text class="lab" x="${m.l}" y="10">${esc(t('count'))}</text>`;
+  el.innerHTML=`<svg width="${W}" height="${H}">${s}</svg>`},
+ kcurve(el){const k=kCurve();lineChart(el,{xs:k.ks,series:[{name:t('acc_cv'),color:'var(--c1)',v:k.acc}],xl:'k',mark:k.best,markLabel:t('bestk',{k:k.best})})},
+ dcurve(el){const c=treeCurve(S.ui.algo);lineChart(el,{xs:c.rows.map(r=>r.d),series:[{name:t('acc_train'),color:'var(--c1)',v:c.rows.map(r=>r.tr)},{name:t('acc_cv'),color:'var(--c3)',v:c.rows.map(r=>r.cv)},{name:t('acc_test'),color:'var(--c2)',v:c.rows.map(r=>r.te)}],xl:t('depth_s'),mark:c.best,markLabel:t('bestd',{d:c.best})})},
+ cmp(el){const ms=S.models,W=el.clientWidth,H=el.clientHeight;if(!ms.length||!W)return;const m={l:48,r:16,t:16,b:34};
+  const fy=v=>H-m.b-v/1.05*(H-m.t-m.b),gw=(W-m.l-m.r)/ms.length,bw=Math.min(30,gw*.8/4);let s='';
+  for(const v of [0,.2,.4,.6,.8,1])s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${fy(v)}" y2="${fy(v)}"/><text x="${m.l-8}" y="${fy(v)+4}" text-anchor="end">${nf(v,1)}</text>`;
+  ms.forEach((M,i)=>{const cx=m.l+gw*(i+.5);EVK.forEach(([k,l],j)=>{const v=M.ev[k],x=cx+(j-2)*bw;s+=`<rect x="${x.toFixed(1)}" y="${fy(v).toFixed(1)}" width="${(bw-1).toFixed(1)}" height="${(fy(0)-fy(v)).toFixed(1)}" style="fill:${EVC[j]}" rx="2" data-tip="${esc(mname(M))}|${esc(t(l))} : ${nf(v,4)}"/>`});
+   s+=`<text x="${cx}" y="${H-m.b+18}" text-anchor="middle">${esc(mname(M))}</text>`});
+  s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}"/><text class="lab" x="${m.l}" y="10">${t('score')}</text>`;
+  el.innerHTML=`<svg width="${W}" height="${H}">${s}</svg>`},
+ roc(el){const M=evalModel(),P=S.prep,W=el.clientWidth,H=el.clientHeight;if(!M||!W)return;const m={l:48,r:16,t:22,b:40};
+  const fx=v=>m.l+v*(W-m.l-m.r),fy=v=>H-m.b-v*(H-m.t-m.b),T01={lo:0,hi:1,t:[0,.25,.5,.75,1]};
+  let s=axes(T01,T01,fx,fy,W,H,m,t('fpr'),t('tpr'),v=>pct(v),v=>pct(v))+[0,.25,.5,.75,1].map(v=>`<line class="grid" x1="${fx(v)}" x2="${fx(v)}" y1="${fy(0)}" y2="${fy(1)}"/>`).join('')+`<line class="diag" style="stroke:var(--ink);opacity:.8" x1="${fx(0)}" y1="${fy(0)}" x2="${fx(1)}" y2="${fy(1)}"/>`;const pts=[];
+  P.classes.forEach((c,i)=>{const r=roc(P.yte,M.pr,i);if(!r)return;s+=`<path class="ln" d="${r.pts.map((p,j)=>`${j?'L':'M'}${fx(p[0]).toFixed(1)},${fy(p[1]).toFixed(1)}`).join('')}" style="stroke:${col(i)}"/>`;
+   r.pts.forEach(p=>pts.push({x:fx(p[0]),y:fy(p[1]),c,p,auc:r.auc}))});
+  el.innerHTML=`<svg width="${W}" height="${H}" class="near">${s}<circle class="hl" r="6" cx="-9999" cy="-9999"/></svg>`;
+  near(el.firstChild,pts,p=>[`${p.c} · ${t('auc')} ${nf(p.auc,3)}`,`${t('fpr')}: ${pct(p.p[0],1)}`,`${t('tpr')}: ${pct(p.p[1],1)}`])}};
+const ro=new ResizeObserver(es=>es.forEach(e=>{const f=charts[e.target.dataset.chart];if(f)f(e.target)}));
+
+/* ================= view pieces ================= */
+const I={explore:'<circle cx="6" cy="13" r="1.8"/><circle cx="10" cy="8" r="1.8"/><circle cx="14" cy="11" r="1.8"/><circle cx="15" cy="5" r="1.8"/><path d="M3 17h15"/>',
+ prepare:'<path d="M4 6h12M4 10h12M4 14h12"/><circle cx="8" cy="6" r="1.8"/><circle cx="13" cy="10" r="1.8"/><circle cx="7" cy="14" r="1.8"/>',
+ train:'<circle cx="10" cy="4" r="1.8"/><circle cx="5" cy="15" r="1.8"/><circle cx="15" cy="15" r="1.8"/><path d="M10 6v3M10 9l-5 4M10 9l5 4"/>',
+ evaluate:'<path d="M4 17V9M8 17V5M12 17v-6M16 17V7"/>',predict:'<circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2.5"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3"/>',
+ up:'<path d="M10 14V4M6 8l4-4 4 4M4 16h12"/>'};
+const ico=(k,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const opts=(arr,sel)=>arr.map(v=>{const [val,lab]=Array.isArray(v)?v:[v,v];return `<option value="${esc(val)}"${val===sel?' selected':''}>${esc(lab)}</option>`}).join('');
+const seg=(k,vals,cur,act='cfg')=>`<div class="seg" role="group">${vals.map(([v,l])=>`<button type="button" data-act="${act}" data-k="${k}" data-v="${v}" aria-pressed="${v===cur}">${esc(l)}</button>`).join('')}</div>`;
+const kpi=(l,v,s)=>`<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`;
+const empty=(h,d,go,lab)=>`<section class="card empty"><h2>${t(h)}</h2><p class="desc">${t(d)}</p><button class="btn primary" data-act="go" data-v="${go}">${t(lab)}</button></section>`;
+const stale=()=>S.stale?`<div class="banner">${t('stale')}</div>`:'';
+const hbar=(parts)=>`<span class="hbar">${parts.map(([w,c])=>`<i style="width:${(w*100).toFixed(2)}%;background:${c}"></i>`).join('')}</span>`;
+function fold(cls){if(cls.length<=8)return cls.map((c,i)=>({...c,i}));const top=cls.slice(0,7).map((c,i)=>({...c,i}));return [...top,{label:t('other'),count:cls.slice(7).reduce((a,c)=>a+c.count,0),i:-1}]}
+function donut(cls){const tot=cls.reduce((a,c)=>a+c.count,0)||1,R=78,r=54,cx=90,cy=90,P=(a,d)=>`${(cx+d*Math.cos(a)).toFixed(2)},${(cy+d*Math.sin(a)).toFixed(2)}`;let a=-Math.PI/2,s='';
+ const items=fold(cls);if(items.length===1)s=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" style="stroke:${col(0)}" stroke-width="${R-r}"/>`;
+ else items.forEach(c=>{const a2=a+c.count/tot*2*Math.PI,lg=a2-a>Math.PI?1:0;s+=`<path d="M${P(a,R)}A${R},${R} 0 ${lg} 1 ${P(a2,R)}L${P(a2,r)}A${r},${r} 0 ${lg} 0 ${P(a,r)}Z" style="fill:${col(c.i)}" data-tip="${esc(c.label)}|${c.count} · ${pct(c.count/tot,1)}"/>`;a=a2});
+ return `<div class="donut"><svg width="180" height="180" viewBox="0 0 180 180" role="img">${s}<text x="90" y="92" text-anchor="middle" style="font:700 30px var(--serif);fill:var(--ink)">${nf(tot,0)}</text><text x="90" y="112" text-anchor="middle" style="font:12px var(--sans);fill:var(--muted)">${t('obs')}</text></svg>
+ <div class="rows">${items.map(c=>`<div><span class="sw" style="background:${col(c.i)}"></span><span>${esc(c.label)}</span><b>${nf(c.count,0)}</b><em>${pct(c.count/tot,1)}</em></div>`).join('')}</div></div>`}
+function profile(){return S.ds.cols.map(c=>{const v=S.ds.rows.map(r=>r[c.name]),p=v.filter(x=>x!=null),o={c,miss:v.length-p.length,uniq:new Set(p).size};
+ if(c.type==='num'&&p.length){const s=p.slice().sort((a,b)=>a-b),m=mean(s);Object.assign(o,{mean:m,std:Math.sqrt(s.reduce((a,x)=>a+(x-m)**2,0)/Math.max(1,s.length-1)),min:s[0],med:q(s,.5),max:s.at(-1)})}
+ else if(p.length){const cnt={};p.forEach(x=>cnt[x]=(cnt[x]||0)+1);o.top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]}return o})}
+const isBin=n=>{const v=new Set(S.ds.rows.map(r=>r[n]).filter(x=>x!=null));return v.size>0&&[...v].every(x=>x===0||x===1)};
+const quantCols=()=>S.ds.cols.filter(c=>c.type==='num'&&!isBin(c.name)).map(c=>c.name);
+function fiveNum(n){const s=S.ds.rows.map(r=>r[n]).filter(x=>x!=null).sort((a,b)=>a-b);if(!s.length)return null;const q1=q(s,.25),q3=q(s,.75),iqr=q3-q1,lo=q1-1.5*iqr,hi=q3+1.5*iqr,inn=s.filter(x=>x>=lo&&x<=hi);
+ return {min:s[0],q1,med:q(s,.5),q3,max:s.at(-1),iqr,lo,hi,wlo:inn[0]??q1,whi:inn.at(-1)??q3,out:s.filter(x=>x<lo||x>hi)}}
+function missHTML(){const n=S.ds.rows.length||1,ms=S.ds.cols.map(c=>[c.name,S.ds.rows.filter(r=>r[c.name]==null).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...ms.map(x=>x[1]));
+ return `${ms.length?`<div class="hrows">${ms.map(([c,k])=>`<div><span>${esc(c)}</span>${hbar([[k/mx,'var(--sb)']])}<b>${k} · ${pct(k/n,1)}</b></div>`).join('')}</div>`:`<p class="note">${t('miss_none')}</p>`}
+ <p><b>${t('dup_rows',{n:countDups(S.ds)})}</b></p>`}
+function catHTML(){const cats=S.ds.cols.filter(c=>c.type==='cat').map(c=>c.name);if(!cats.length)return `<p class="note">${t('none')}</p>`;const n=S.ds.rows.length||1;
+ return `<div class="mgrid h3">${cats.map(c=>{const cnt=new Map();S.ds.rows.forEach(r=>{const k=r[c]==null?t('missing_v'):String(r[c]);cnt.set(k,(cnt.get(k)||0)+1)});
+  const rows=[...cnt].sort((a,b)=>b[1]-a[1]),top=rows.slice(0,20),mx=top[0][1];
+  return `<div class="op" style="background:var(--card)"><h3>${esc(c)} <span class="note">· ${rows.length}</span></h3><div class="hrows">${top.map(([v,k])=>`<div><span>${esc(v)}</span>${hbar([[k/mx,'var(--sb)']])}<b>${k} · ${pct(k/n,1)}</b></div>`).join('')}</div>${rows.length>20?`<p>+ ${rows.length-20}</p>`:''}</div>`}).join('')}</div>`}
+function fiveHTML(){const cs=quantCols();if(!cs.length)return `<p class="note">${t('none')}</p>`;
+ return `<div class="scroll"><table><thead><tr><th>${t('th_attr')}</th><th class="r">${t('th_min')}</th><th class="r">${t('q1')}</th><th class="r">${t('th_med')}</th><th class="r">${t('q3')}</th><th class="r">${t('th_max')}</th><th class="r">${t('iqr')}</th><th class="r">${t('outl')}</th></tr></thead><tbody>
+ ${cs.map(c=>{const f=fiveNum(c);return f?`<tr><td><b>${esc(c)}</b></td>${[f.min,f.q1,f.med,f.q3,f.max,f.iqr].map(v=>`<td class="r">${nf(v)}</td>`).join('')}<td class="r">${f.out.length}</td></tr>`:''}).join('')}</tbody></table></div>
+ <div class="mgrid">${cs.map(c=>`<div class="chart mini" data-chart="box" data-col="${esc(c)}"></div>`).join('')}</div>`}
+function corrHTML(){const nums=S.ds.cols.filter(c=>c.type==='num').map(c=>c.name);if(nums.length<2)return `<p class="note">${t('none')}</p>`;
+ const R=nums.map(a=>nums.map(b=>{if(a===b)return 1;const pr=S.ds.rows.filter(r=>r[a]!=null&&r[b]!=null),ma=mean(pr.map(r=>r[a])),mb=mean(pr.map(r=>r[b]));let sab=0,saa=0,sbb=0;pr.forEach(r=>{const x=r[a]-ma,y=r[b]-mb;sab+=x*y;saa+=x*x;sbb+=y*y});return saa&&sbb?sab/Math.sqrt(saa*sbb):0}));
+ const small=nums.length<=9,hi=[];nums.forEach((a,i)=>nums.forEach((b,j)=>{if(j>i&&Math.abs(R[i][j])>=.8)hi.push(`${a} × ${b} (${nf(R[i][j],2)})`)}));
+ return `<div class="scroll"><table class="corr"><thead><tr><th></th>${nums.map(n=>`<th class="v">${esc(n)}</th>`).join('')}</tr></thead><tbody>${nums.map((a,i)=>`<tr><td class="n">${esc(a)}</td>${nums.map((b,j)=>{const r=R[i][j],w=Math.round(Math.abs(r)*100);
+  return `<td style="background:color-mix(in oklab,${r>=0?'var(--pos)':'var(--neg)'} ${w}%,var(--mid));color:${Math.abs(r)>.55?'#fff':'var(--ink)'}" data-tip="${esc(a)} × ${esc(b)}|r = ${nf(r,2)}">${small?nf(r,2):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="note">${t('corr_hi')} ${hi.length?esc(hi.join(' · ')):t('none')}</p>`}
+
+/* ================= views ================= */
+const views={
+explore(){const ds=S.ds,tg=S.target,pr=profile(),cls=classOrder(ds,tg),miss=pr.reduce((a,o)=>a+o.miss,0),feats=ds.cols.filter(c=>c.name!==tg),nNum=feats.filter(c=>c.type==='num').length;
+ const nums=feats.filter(c=>c.type==='num').map(c=>c.name),nPts=ds.rows.filter(r=>r[S.ui.sx]!=null&&r[S.ui.sy]!=null).length,prev=ds.rows.slice(0,12);
+ return `${ds.synth?`<p class="note" style="margin:-8px 0 16px">${t('synth')}</p>`:''}
+ <section class="kpis">${kpi(t('kpi_obs'),nf(ds.rows.length,0),t('kpi_dup',{n:countDups(ds)}))}${kpi(t('kpi_attr'),feats.length,t('kpi_num',{a:nNum,b:feats.length-nNum}))}${kpi(t('kpi_cls'),cls.length,t('kpi_target',{t:tg}))}${kpi(t('kpi_miss'),nf(miss,0),t('kpi_misspct',{p:pct(miss/(ds.rows.length*ds.cols.length||1),1)}))}</section>
+ <section class="g-hero">
+  <div class="card deep"><header><div><h2>${t('proj')}</h2><p class="sub">${esc(t('proj_sub',{t:tg}))}</p></div>
+   <div class="ctrl"><label class="sr" for="sx">X</label><select id="sx" data-act="axis" data-k="sx">${opts(nums,S.ui.sx)}</select><label class="sr" for="sy">Y</label><select id="sy" data-act="axis" data-k="sy">${opts(nums,S.ui.sy)}</select></div></header>
+   <div class="chart" data-chart="scatter"></div>
+   <div class="legend">${fold(cls).map(c=>`<span><i class="sw" style="background:${col(c.i)}"></i>${esc(c.label)}</span>`).join('')}</div>
+   <p class="note">${t('proj_note',{n:nf(nPts,0)})}</p></div>
+  <div class="card"><header><div><h2>${t('dist')}</h2><p class="sub">${t('target')}</p></div><div class="ctrl"><label class="sr" for="tg">${t('target')}</label><select id="tg" data-act="target">${opts(ds.cols.map(c=>c.name),tg)}</select></div></header>${donut(cls)}</div>
+ </section>
+ <section class="card" style="margin-top:18px"><header><div><h2>${t('profile')}</h2><p class="sub">${t('profile_sub')}</p></div></header>
+  <div class="scroll"><table><thead><tr><th>${t('th_attr')}</th><th>${t('th_type')}</th><th class="r">${t('th_miss')}</th><th class="r">${t('th_uniq')}</th><th class="r">${t('th_mean')}</th><th class="r">${t('th_std')}</th><th class="r">${t('th_min')}</th><th class="r">${t('th_med')}</th><th class="r">${t('th_max')}</th></tr></thead><tbody>
+  ${pr.map(o=>`<tr data-act="hist" data-v="${esc(o.c.name)}" class="${o.c.name===S.ui.hist?'sel':''}"><td><b>${esc(o.c.name)}</b>${o.c.name===tg?` <span class="tag">${t('target')}</span>`:''}</td><td><span class="tag ${o.c.type}">${t(o.c.type)}</span></td>
+   <td class="r">${o.miss}<span class="mbar"><i style="width:${(o.miss/(ds.rows.length||1)*100).toFixed(1)}%"></i></span></td><td class="r">${o.uniq}</td>
+   ${o.c.type==='num'?['mean','std','min','med','max'].map(k=>`<td class="r">${nf(o[k])}</td>`).join(''):`<td colspan="5" class="na">${o.top?esc(t('top',{v:o.top[0],n:o.top[1]})):'—'}</td>`}</tr>`).join('')}</tbody></table></div></section>
+ <section class="card" style="margin-top:18px"><header><div><h2>${t('miss_t')}</h2><p class="sub">${t('miss_sub')}</p></div></header>${missHTML()}</section>
+ <section class="card" style="margin-top:18px"><header><div><h2>${t('catd')}</h2><p class="sub">${t('catd_sub')}</p></div></header>${catHTML()}</section>
+ <section class="card" style="margin-top:18px"><header><div><h2>${t('five')}</h2><p class="sub">${t('five_sub')}</p></div></header>${fiveHTML()}</section>
+ <section class="card" style="margin-top:18px"><header><div><h2>${t('hists')}</h2><p class="sub">${t('hists_sub')}</p></div></header><div class="mgrid h3">${quantCols().map(c=>`<div class="chart mini" data-chart="hk" data-col="${esc(c)}"></div>`).join('')}</div></section>
+ <section class="card" style="margin-top:18px"><header><div><h2>${t('corr')}</h2><p class="sub">${t('corr_sub')}</p></div></header>${corrHTML()}</section>
+ <section style="margin-top:18px">
+  <div class="card"><header><div><h2>${esc(t('hist',{c:S.ui.hist}))}</h2><p class="sub">${t('hist_sub')}</p></div><div class="ctrl"><select id="hc" data-act="histsel">${opts(ds.cols.filter(c=>c.name!==tg).map(c=>c.name),S.ui.hist)}</select></div></header><div class="chart sm" data-chart="hist"></div></div>
+ </section>
+ <section class="card" style="margin-top:18px"><header><div><h2>${t('preview')}</h2><p class="sub">${t('preview_sub',{n:prev.length,m:nf(ds.rows.length,0)})}</p></div></header>
+  <div class="scroll"><table><thead><tr>${ds.cols.map(c=>`<th class="${c.type==='num'?'r':''}">${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${prev.map(r=>`<tr>${ds.cols.map(c=>r[c.name]==null?`<td class="na ${c.type==='num'?'r':''}">—</td>`:`<td class="${c.type==='num'?'r':''}" style="white-space:pre">${esc(c.type==='num'?nf(r[c.name]):r[c.name])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`},
+
+prepare(){const ds=S.ds,names=ds.cols.map(c=>c.name),nums=ds.cols.filter(c=>c.type==='num').map(c=>c.name),cats=ds.cols.filter(c=>c.type==='cat').map(c=>c.name);
+ const rc=cats.includes(S.ui.rcol)?S.ui.rcol:cats[0],rv=rc?[...new Set(ds.rows.map(r=>r[rc]).filter(v=>v!=null))].sort().slice(0,40):[];
+ const vc=nums.includes(S.ui.vcol)?S.ui.vcol:nums[0],dups=countDups(ds),c=S.cfg,bad=badTarget();
+ const heavy=ds.cols.filter(cc=>ds.rows.filter(r=>r[cc.name]==null).length>ds.rows.length/2).map(cc=>cc.name);
+ return `${stale()}<section class="card"><header><div><h2>${t('clean')}</h2><p class="sub">${t('clean_sub')}</p></div><div class="ctrl"><button class="btn sm" data-act="undo"${S.undo.length?'':' disabled'}>↶ ${t('undo')}</button></div></header>
+  ${heavy.length?`<p class="warn">${esc(t('too_missing',{c:heavy.join(', ')}))}</p>`:''}
+  <div class="ops">
+   <div class="op"><h3>${t('op_convert')}</h3><p>${t('op_convert_d')}</p><div class="two"><select id="cv_c" aria-label="${t('column')}">${opts(names)}</select><select id="cv_t" aria-label="${t('op_to')}">${opts([['num',t('num')],['cat',t('cat')]])}</select></div><button class="btn sm" data-act="op_convert">${t('apply')}</button></div>
+   <div class="op"><h3>${t('op_drop')}</h3><p>${t('op_drop_d')}</p><div class="chips">${names.filter(n=>n!==S.target).map(n=>`<label class="chip"><input type="checkbox" name="dc" value="${esc(n)}"><span>${esc(n)}</span></label>`).join('')}</div><button class="btn sm" data-act="op_drop">${t('apply')}</button></div>
+   <div class="op"><h3>${t('op_dups')}</h3><p>${t('op_dups_d',{n:dups})}</p><button class="btn sm" data-act="op_dups"${dups?'':' disabled'}>${t('apply')}</button></div>
+   <div class="op"><h3>${t('op_harm')}</h3><p>${t('op_harm_d')}</p><button class="btn sm" data-act="op_harm"${cats.length?'':' disabled'}>${t('apply')}</button></div>
+   ${rc?`<div class="op"><h3>${t('op_repl')}</h3><p>${t('op_repl_d')}</p><select id="rp_c" data-act="rcol" aria-label="${t('column')}">${opts(cats,rc)}</select><div class="chips">${rv.map(v=>`<label class="chip"><input type="checkbox" name="rv" value="${esc(v)}"><span>${esc(v)}</span></label>`).join('')}</div><input type="text" id="rp_n" placeholder="${t('op_with')}" aria-label="${t('op_with')}"><button class="btn sm" data-act="op_repl">${t('apply')}</button></div>`:''}
+   ${vc?`<div class="op"><h3>${t('op_range')}</h3><p>${t('op_range_d')}</p><select id="rg_c" data-act="vcol" aria-label="${t('column')}">${opts(nums,vc)}</select><div class="two"><input type="number" id="rg_a" value="0" aria-label="${t('op_min')}" placeholder="${t('op_min')}"><input type="number" id="rg_b" value="120" aria-label="${t('op_max')}" placeholder="${t('op_max')}"></div><button class="btn sm" data-act="op_range">${t('apply')}</button></div>`:''}
+  </div>
+  <div><h3 style="margin-bottom:8px">${t('log')}</h3>${S.log.length?`<ul class="log">${S.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:`<p class="note">${t('log_empty')}</p>`}</div></section>
+ <section class="card" style="margin-top:18px"><header><div><h2>${t('split')}</h2><p class="sub">${t('split_sub')}</p></div></header>
+  <div class="form">
+   <div class="field"><label for="tg2">${t('target')}</label><select id="tg2" data-act="target">${opts(names,S.target)}</select></div>
+   <div class="field"><span>${t('imp')}</span>${seg('impute',[['median',t('median')],['mean',t('mean')]],c.impute)}</div>
+   <div class="field"><span>${t('out')}</span>${seg('outliers',[['none',t('o_none')],['cap',t('o_cap')],['remove',t('o_remove')]],c.outliers)}</div>
+   <div class="field"><span>${t('scale')}</span>${seg('scale',[['standard',t('standard')],['minmax',t('minmax')],['none',t('s_none')]],c.scale)}</div>
+   <div class="field"><label for="ts">${t('testsize')} <output id="tso">${pct(c.test)}</output></label><input type="range" id="ts" min="0.1" max="0.4" step="0.05" value="${c.test}" data-act="cfgr" data-k="test" data-out="tso"></div>
+   <div class="field"><label for="sd">${t('seed')}</label><input type="number" id="sd" value="${c.seed}" data-act="cfgn" data-k="seed"></div>
+   <div class="field"><span>&nbsp;</span><label class="check"><input type="checkbox" id="st" data-act="cfgc" data-k="stratify"${c.stratify?' checked':''}>${t('strat')}</label></div>
+   <div class="field"><span>&nbsp;</span><button class="btn primary" data-act="prep"${bad?' disabled':''}>${t('prepare')}</button></div>
+  </div>${bad?`<p class="warn">${esc(bad)}</p>`:''}
+  ${S.prep?prepResult():''}</section>`},
+
+train(){if(!S.prep)return empty('need_prep','need_prep_d','prepare','go_prep');const a=S.ui.algo;let body;
+ const algos=[['knn','KNN'],['nb',t('nbname')],['c45','C4.5'],['gini','CART']];
+ if(a==='knn'){const k=kCurve(),v=clamp(S.ui.k??k.best,1,k.K);
+  body=`<header><div><h2>${t('kcurve')}</h2><p class="sub">${t('kcurve_sub')}</p></div></header><div class="chart" data-chart="kcurve"></div>
+   <div class="row"><div class="ctl" style="flex:1 1 240px"><label for="kk">${t('k')} <output id="kko">${v}</output></label><input type="range" id="kk" min="1" max="${k.K}" value="${v}" data-act="uir" data-k="k" data-out="kko"></div>
+   <button class="btn primary" data-act="train">${t('train')}</button></div>`}
+ else if(a==='nb')body=`<header><div><h2>${t('nb_var')}</h2></div></header>${seg('nb',[['gaussian',t('nb_g')],['mixed',t('nb_m')]],S.ui.nb,'ui')}<p class="desc">${t(S.ui.nb==='mixed'?'nb_m_d':'nb_g_d')}</p><div><button class="btn primary" data-act="train">${t('train')}</button></div>`;
+ else{const c=treeCurve(a),v=clamp(S.ui['d_'+a]??c.best,1,c.D);
+  body=`<header><div><h2>${t('dcurve')}</h2><p class="sub">${t('dcurve_sub')}</p></div></header><div class="chart" data-chart="dcurve"></div>
+   <div class="row"><div class="ctl" style="flex:1 1 240px"><label for="dd">${t('depth')} <output id="ddo">${v}</output></label><input type="range" id="dd" min="1" max="${c.D}" value="${v}" data-act="uir" data-k="d_${a}" data-out="ddo"></div>
+   <button class="btn primary" data-act="train">${t('train')}</button></div><p id="gap">${gapNote(c,v)}</p>`}
+ const tm=S.models.find(m=>m.id===S.ui.tree&&m.type===a)||(a==='c45'||a==='gini'?[...S.models].reverse().find(m=>m.type===a):null);
+ return `${stale()}<div class="seg big" role="group" style="margin-bottom:10px">${algos.map(([v,l])=>`<button type="button" data-act="algo" data-v="${v}" aria-pressed="${v===a}">${l}</button>`).join('')}</div>
+ <p class="desc" style="margin-bottom:18px">${t({knn:'knn_d',nb:'nb_d',c45:'c45_d',gini:'cart_d'}[a])}</p>
+ <section class="g-side"><div class="card">${body}</div>
+  <div class="card"><header><div><h2>${t('registry')}</h2></div></header>${S.models.length?`<div class="models">${S.models.map(M=>`<div class="model"><b>${esc(mname(M))}</b><button data-act="delm" data-v="${M.id}" aria-label="${t('remove')}" title="${t('remove')}">×</button><span>${t('f1')} ${pct(M.ev.f1,1)} · ${t('accuracy')} ${pct(M.ev.acc,1)}</span></div>`).join('')}</div><button class="btn" data-act="go" data-v="evaluate">${ico('evaluate',18)}${t('evaluate')}</button>`:`<p class="note">${t('reg_empty')}</p>`}</div></section>
+ ${tm?`<section class="card" style="margin-top:18px"><header><div><h2>${t('tree')}</h2><p class="sub">${esc(t('tree_sub',{m:mname(tm)}))}</p></div></header><div class="scroll">${treeHTML(tm)}</div></section>`:''}`},
+
+evaluate(){if(!S.prep)return empty('need_prep','need_prep_d','prepare','go_prep');if(!S.models.length)return empty('need_model','need_model_d','train','go_train');
+ const P=S.prep,ms=S.models,best=ms.reduce((a,m)=>m.ev.f1>a.ev.f1?m:a,ms[0]),M=evalModel(),E=M.ev,nm=esc(mname(M)),n=P.yte.length;
+ const mx=Math.max(1,...E.cm.flat()),blue=v=>v<.5?`color-mix(in oklab,#a78bfa ${Math.round(v*200)}%,#f5f3ff)`:`color-mix(in oklab,#3b0764 ${Math.round((v-.5)*200)}%,#a78bfa)`;
+ const mac=k=>E.per.reduce((a,x)=>a+x[k],0)/(E.per.length||1);
+ return `${stale()}<section class="card"><header><div><h2>${t('cmp_t')}</h2><p class="sub">${t('board_sub',{n})}</p></div></header>
+  <div class="scroll"><table><thead><tr><th></th>${EVK.map(([,l])=>`<th class="r">${t(l)}</th>`).join('')}</tr></thead><tbody>
+  ${ms.map(m=>`<tr class="${m===M?'sel':''}" data-act="em" data-v="${m.id}" style="cursor:pointer"><td><b>${esc(mname(m))}</b></td>${EVK.map(([k])=>`<td class="r">${nf(m.ev[k],4)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="mtt" style="margin-top:22px">${t('cmp_fig')}</p><div class="chart" data-chart="cmp"></div>
+  <div class="legend" style="justify-content:center;margin-top:8px">${EVK.map(([,l],j)=>`<span><i class="sw" style="background:${EVC[j]}"></i>${t(l)}</span>`).join('')}</div>
+  <div class="okb">✓ <span>${esc(t('best_by',{c:t('f1'),m:''}))}<b>${esc(mname(best))}</b></span></div></section>
+ <section class="card" style="margin-top:18px"><header><div><h2>${t('detail')}</h2></div><div class="ctrl"><label class="sr" for="ems">${t('model')}</label><select id="ems" data-act="ems" style="width:auto;min-width:240px;max-width:none">${opts(ms.map(m=>[String(m.id),mname(m)]),String(M.id))}</select></div></header>
+  <p class="mtt">${esc(t('perf',{m:mname(M)}))}</p>
+  <table class="mt"><thead><tr><th>${t('measure')}</th><th>${t('value')}</th></tr></thead><tbody>${EVK.map(([k,l],i)=>`<tr style="background:${['#ede9fe','#ddd6fe','#c4b5fd','#a78bfa'][i]}"><td>${t(l)}</td><td>${nf(E[k],4)}</td></tr>`).join('')}</tbody></table>
+  <p class="ecap">${t('cm_raw')}</p>
+  <div class="scroll"><table><thead><tr><th></th>${P.classes.map(c=>`<th class="r">${esc(c)}</th>`).join('')}</tr></thead><tbody>${E.cm.map((row,i)=>`<tr><th>${esc(P.classes[i])}</th>${row.map(v=>`<td class="r">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="mtt" style="margin-top:26px">${esc(t('cm_t',{m:mname(M)}))}</p>
+  <div class="scroll"><div class="hm"><div class="yl">${t('true_l')}</div>
+   <table><tbody>${E.cm.map((row,i)=>`<tr><th style="text-align:right">${esc(P.classes[i])}</th>${row.map((v,j)=>{const p=v/mx;return `<td style="background:${blue(p)};color:${p>.5?'#fff':'#14161a'}" data-tip="${esc(P.classes[i])} → ${esc(P.classes[j])}|${v}">${v}</td>`}).join('')}</tr>`).join('')}
+   <tr><th></th>${P.classes.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></tbody></table>
+   <div class="cb"><i></i><div><span>${mx}</span><span>${Math.round(mx/2)}</span><span>0</span></div></div>
+   <div class="xl">${t('pred_l')}</div></div></div>
+  <p class="ecap" style="margin-top:26px">${t('report')}</p>
+  <div class="scroll"><table><thead><tr><th></th><th class="r">${t('precision')}</th><th class="r">${t('recall')}</th><th class="r">${t('f1')}</th><th class="r">${t('support')}</th></tr></thead><tbody>
+   ${E.per.map((x,i)=>`<tr><th>${esc(P.classes[i])}</th><td class="r">${nf(x.p,4)}</td><td class="r">${nf(x.r,4)}</td><td class="r">${nf(x.f,4)}</td><td class="r">${x.s}</td></tr>`).join('')}
+   <tr><th>${t('accuracy')}</th><td class="r"></td><td class="r"></td><td class="r">${nf(E.acc,4)}</td><td class="r">${n}</td></tr>
+   <tr><th>${t('macro')}</th><td class="r">${nf(mac('p'),4)}</td><td class="r">${nf(mac('r'),4)}</td><td class="r">${nf(mac('f'),4)}</td><td class="r">${n}</td></tr>
+   <tr><th>${t('wavg')}</th><td class="r">${nf(E.prec,4)}</td><td class="r">${nf(E.rec,4)}</td><td class="r">${nf(E.f1,4)}</td><td class="r">${n}</td></tr></tbody></table></div>
+  <p class="mtt" style="margin-top:26px">${esc(t('roc_t',{m:mname(M)}))}</p><div class="chart" data-chart="roc"></div>
+  <div class="legend" style="justify-content:center;margin-top:8px">${P.classes.map((c,i)=>{const r=roc(P.yte,M.pr,i);return r?`<span><i class="sw" style="background:${col(i)}"></i>${esc(c)} (${t('auc')} = ${nf(r.auc,2)})</span>`:''}).join('')}<span><i class="sw dash"></i>${t('chance')}</span></div></section>`},
+
+predict(){if(!S.prep)return empty('need_prep','need_prep_d','prepare','go_prep');if(!S.models.length)return empty('need_model','need_model_d','train','go_train');
+ const P=S.prep,M=S.models.find(m=>m.id===S.ui.pm)||[...S.models].sort((a,b)=>b.ev.f1-a.ev.f1)[0];S.ui.pm=M.id;
+ const fields=[...P.num.map(c=>{const v=S.ui.inp[c.name]??+nf(P.N[c.name].fill,2).replace(/\s| /g,'').replace(',','.');return `<div class="field"><label for="in_${esc(c.name)}">${esc(c.name)}</label><input type="number" step="any" id="in_${esc(c.name)}" data-inp="${esc(c.name)}" value="${esc(v)}"></div>`}),
+  ...P.cat.map(c=>`<div class="field"><label for="in_${esc(c.name)}">${esc(c.name)}</label><select id="in_${esc(c.name)}" data-inp="${esc(c.name)}">${opts(P.C[c.name].cats,S.ui.inp[c.name]??P.C[c.name].mode)}</select></div>`)];
+ return `${stale()}<section class="g-side"><div class="card"><header><div><h2>${t('newobs')}</h2><p class="sub">${t('newobs_sub')}</p></div><div class="ctrl"><button class="btn sm" data-act="resetinp">${t('reset')}</button></div></header>
+  <div class="field"><label for="pm">${t('model')}</label><select id="pm" data-act="pm">${opts(S.models.map(m=>[String(m.id),mname(m)]),String(M.id))}</select></div>
+  <div class="inputs">${fields.join('')}</div></div>
+  <div class="card" id="pres">${predHTML()}</div></section>`}};
+
+function prepResult(){const P=S.prep,c=P.cfg,nb=P.feats.filter(f=>f.kind==='bin').length,sl=k=>t(k);
+ const steps=[[t('st_split'),t('d_split',{a:P.Xtr.length+P.removed,b:P.Xte.length})+(c.stratify?' · '+t('d_strat'):'')],
+  [t('st_imp'),t('d_imp',{m:sl(c.impute).toLowerCase(),n:P.num.length,k:P.cat.length})],
+  [t('st_out'),c.outliers==='none'?t('d_out_none'):c.outliers==='cap'?t('d_out_cap'):t('d_out_rm',{n:P.removed})],
+  [t('st_enc'),t('d_enc',{a:P.cat.length,b:nb})],[t('st_scale'),c.scale==='none'?t('d_none'):t('d_scale',{m:sl(c.scale),n:P.num.length})]];
+ const cntBy=(ys,i)=>ys.filter(y=>y===i).length/(ys.length||1),prev=P.Xtr.slice(0,5);
+ return `<div><h3 style="margin:6px 0 10px">${t('pipe')}</h3><div class="pipe">${steps.map(([h,d],i)=>`<div class="st"><i>${i?t('fit_train'):'Train / Test'}</i><b>${h}</b><span>${esc(d)}</span></div>`).join('')}</div></div>
+ <div class="g2"><div class="figs"><div><b>${nf(P.Xtr.length,0)}</b><span>${t('train_rows')}</span></div><div><b>${nf(P.Xte.length,0)}</b><span>${t('test_rows')}</span></div><div><b>${P.feats.length}</b><span>${t('enc_feats')}</span></div></div>
+  <div><h3 style="margin-bottom:10px">${t('balance')}</h3><div class="bal">${P.classes.map((cl,i)=>{const a=cntBy(P.ytr,i),b=cntBy(P.yte,i);return `<div><span>${esc(cl)}</span><div class="bars"><div class="lbl"><span>${t('train_set')} ${pct(a,1)}</span><span>${t('test_set')} ${pct(b,1)}</span></div>${hbar([[a,col(i)]])}${hbar([[b,col(i)]])}</div></div>`}).join('')}</div></div></div>
+ <div><h3 style="margin-bottom:8px">${t('enc_prev')}</h3><div class="scroll"><table><thead><tr>${P.feats.map(f=>`<th class="r">${esc(f.name)}</th>`).join('')}<th>${esc(P.target)}</th></tr></thead><tbody>${prev.map((r,i)=>`<tr>${r.map(v=>`<td class="r">${nf(v,2)}</td>`).join('')}<td>${esc(P.classes[P.ytr[i]])}</td></tr>`).join('')}</tbody></table></div></div>`}
+function gapNote(c,d){const r=c.rows[d-1];if(!r||!isFinite(r.te))return '';const g=r.tr-r.te;return g>.1?`<span class="warn">${t('gap',{g:pct(g,1)})}</span>`:`<span class="ok">${t('gap_ok',{g:pct(g,1)})}</span>`}
+function treeHTML(M){const P=S.prep,lim=M.m.limit;
+ const cond=(nd,left)=>{const f=P.feats[nd.f];if(f.kind==='bin')return `${f.src} ${left?'≠':'='} ${f.val}`;const v=nd.t*P.N[f.src].b+P.N[f.src].a;return `${f.src} ${left?'≤':'>'} ${nf(v)}`};
+ const box=(nd,label)=>`<span class="node ${!nd.l||nd.depth>=lim?'leaf':''}">${label?`<span class="cond">${esc(label)}</span>`:''}<span class="cls"><i class="sw" style="background:${col(nd.cls)}"></i>${esc(P.classes[nd.cls])}</span><span class="n">${t('samples',{n:nd.n})}</span>${hbar(nd.c.map((v,i)=>[v/nd.n,col(i)]))}</span>`;
+ const rec=(nd,label)=>!nd.l||nd.depth>=lim?`<li>${box(nd,label)}</li>`:`<li><details${nd.depth<3?' open':''}><summary>${box(nd,label)}</summary><ul>${rec(nd.l,cond(nd,true))}${rec(nd.r,cond(nd,false))}</ul></details></li>`;
+ return `<ul class="tree">${rec(M.m.root,'')}</ul>`}
+const EVK=[['acc','accuracy'],['prec','precision'],['rec','recall'],['f1','f1']],EVC=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+function evalModel(){const ms=S.models;if(!ms.length)return null;return ms.find(m=>m.id===S.ui.em)||[...ms].sort((a,b)=>b.ev.f1-a.ev.f1)[0]}
+function predHTML(){const P=S.prep,M=S.models.find(m=>m.id===S.ui.pm);if(!M)return '';const raw={};
+ P.num.forEach(c=>{const v=S.ui.inp[c.name];raw[c.name]=v==null||v===''?null:+v});P.cat.forEach(c=>raw[c.name]=S.ui.inp[c.name]??P.C[c.name].mode);
+ const x=P.transform(raw),p=probaOf(M,[x])[0],k=argmax(p);
+ return `<header><div><h2>${t('result')}</h2><p class="sub">${esc(t('with',{m:mname(M)}))}</p></div></header>
+ <div class="pred"><span>${t('predicted')} · ${esc(P.target)}</span><b><i style="background:${col(k)}"></i>${esc(P.classes[k])}</b><span>${t('conf')} ${pct(p[k],1)}</span></div>
+ <div><h3 style="margin-bottom:10px">${t('proba')}</h3><div class="probs">${P.classes.map((c,i)=>`<div><span>${esc(c)}</span>${hbar([[p[i],col(i)]])}<b class="r">${pct(p[i])}</b></div>`).join('')}</div></div>
+ <div><h3 style="margin-bottom:6px">${t('votes')}</h3><table><tbody>${S.models.map(m=>{const pp=probaOf(m,[x])[0],kk=argmax(pp);return `<tr><td>${esc(mname(m))}</td><td><span class="sw" style="background:${col(kk)};margin-right:8px"></span>${esc(P.classes[kk])}</td><td class="r">${pct(pp[kk])}</td></tr>`}).join('')}</tbody></table></div>`}
+
+/* ================= render ================= */
+function render(){ro.disconnect();tipHide();document.documentElement.lang=S.lang;
+ $('#navh').textContent=t('navh');$('#drop').textContent=t('drop');
+ $$('.lang:not(.thm) button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.lang));$$('.thm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===document.documentElement.dataset.theme));
+ $('#nav').innerHTML=VIEWS.map((v,i)=>`<button data-act="go" data-v="${v}"${v===S.view?' aria-current="page"':''}>${ico(v)}<span>${t('v_'+v)}</span><span class="step">${i+1}</span></button>`).join('');
+ $('#dsbox').innerHTML=`<b>${esc(S.ds.name)}</b><span>${t('rowscols',{r:nf(S.ds.rows.length,0),c:S.ds.cols.length})}</span><p class="made">${t('made')}</p>`;
+ const samp=[['clinic',t('sm_clinic')],['housing',t('sm_housing')]];if(S.ui.sample==='file')samp.push(['file',S.ds.name]);
+ $('#main').innerHTML=`<header class="top"><div><div class="crumbs">${t('crumb')} / <b>${t('v_'+S.view)}</b></div><h1>${t('t_'+S.view)}</h1><p class="sub">${t('s_'+S.view)}</p></div>
+  <div class="acts"><label class="sr" for="sample">${t('samples')}</label><select id="sample" data-act="sample" style="width:auto">${opts(samp,S.ui.sample)}</select><button class="btn primary" data-act="import">${ico('up',18)}${t('import')}</button></div></header>${views[S.view]()}`;
+ $$('[data-chart]').forEach(el=>ro.observe(el))}
+function go(v){if(!VIEWS.includes(v))return;S.view=v;try{if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}catch(e){}render();scrollTo(0,0)}
+function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2800)}
+function mutate(fn){S.undo.push({cols:S.ds.cols.map(c=>({...c})),rows:S.ds.rows.map(r=>({...r})),log:S.log.slice()});if(S.undo.length>15)S.undo.shift();
+ const label=fn(S.ds);S.log.unshift(label);if(S.prep)S.stale=true;if(!S.ds.cols.some(c=>c.name===S.target))S.target=guessTarget(S.ds);pickAxes(true);render();toast(label)}
+const checked=n=>$$(`input[name=${n}]:checked`).map(i=>i.value);
+function loadSample(k){S.ui.sample=k;setData(k==='housing'?housing():clinic());render();setTimeout(()=>{autoRun();render()},30)}
+
+/* ================= actions ================= */
+const A={
+ go:el=>go(el.dataset.v),theme:el=>{document.documentElement.dataset.theme=el.dataset.v;try{localStorage.setItem('minerai-theme',el.dataset.v)}catch(e){}render()},lang:el=>{S.lang=el.dataset.v;try{localStorage.setItem('minerai-lang',S.lang)}catch(e){}render()},
+ import:()=>$('#file').click(),sample:el=>{if(el.value!=='file')loadSample(el.value)},
+ axis:el=>{S.ui[el.dataset.k]=el.value;render()},histsel:el=>{S.ui.hist=el.value;render()},hist:el=>{S.ui.hist=el.dataset.v;render()},
+ target:el=>{S.target=el.value;if(S.prep)S.stale=true;render()},
+ cfg:el=>{S.cfg[el.dataset.k]=el.dataset.v;render()},cfgr:el=>{S.cfg[el.dataset.k]=+el.value},cfgn:el=>{S.cfg[el.dataset.k]=Math.round(+el.value)||0},cfgc:el=>{S.cfg[el.dataset.k]=el.checked},
+ ui:el=>{S.ui[el.dataset.k]=el.dataset.v;render()},uir:el=>{S.ui[el.dataset.k]=+el.value},
+ rcol:el=>{S.ui.rcol=el.value;render()},catc:el=>{S.ui.catc=el.value;render()},vcol:el=>{S.ui.vcol=el.value;render()},
+ op_convert:()=>{const c=$('#cv_c').value,to=$('#cv_t').value;mutate(ds=>{const cc=ds.cols.find(x=>x.name===c);cc.type=to;ds.rows.forEach(r=>{if(r[c]!=null)r[c]=to==='num'?toNum(r[c],true):String(r[c])});return t('l_convert',{c,t:t(to),n:ds.rows.filter(r=>r[c]==null).length})})},
+ op_drop:()=>{const cs=checked('dc');if(!cs.length||cs.length>=S.ds.cols.length-1)return;mutate(ds=>{ds.cols=ds.cols.filter(c=>!cs.includes(c.name));ds.rows.forEach(r=>cs.forEach(c=>delete r[c]));return t('l_drop',{c:cs.join(', ')})})},
+ op_dups:()=>mutate(ds=>{const s=new Set(),n=ds.rows.length;ds.rows=ds.rows.filter(r=>{const k=JSON.stringify(ds.cols.map(c=>r[c.name]));if(s.has(k))return false;s.add(k);return true});return t('l_dups',{n:n-ds.rows.length})}),
+ op_harm:()=>mutate(ds=>{let n=0;ds.cols.filter(c=>c.type==='cat').forEach(c=>ds.rows.forEach(r=>{const v=r[c.name];if(v==null)return;const w=v.trim().replace(/\s+/g,' ').toLowerCase();if(w!==v){r[c.name]=w===''?null:w;n++}}));return t('l_harm',{n})}),
+ op_repl:()=>{const c=$('#rp_c').value,vs=checked('rv'),nv=$('#rp_n').value;if(!vs.length)return;mutate(ds=>{let n=0;ds.rows.forEach(r=>{if(r[c]!=null&&vs.includes(r[c])){r[c]=nv===''?null:nv;n++}});return t('l_repl',{n,v:nv,c})})},
+ op_range:()=>{const c=$('#rg_c').value,a=parseFloat($('#rg_a').value),b=parseFloat($('#rg_b').value);mutate(ds=>{let n=0;ds.rows.forEach(r=>{const v=r[c];if(v!=null&&(!isNaN(a)&&v<a||!isNaN(b)&&v>b)){r[c]=null;n++}});return t('l_range',{n,c})})},
+ undo:()=>{const u=S.undo.pop();if(!u)return;S.ds.cols=u.cols;S.ds.rows=u.rows;S.log=u.log;if(S.prep)S.stale=true;if(!S.ds.cols.some(c=>c.name===S.target))S.target=guessTarget(S.ds);pickAxes(true);render();toast(t('undone'))},
+ prep:()=>{if(badTarget())return;const P=prepare();if(!P.feats.length||P.Xtr.length<5){toast(t('readerr'));return}S.prep=P;S.models=[];S.cache={};S.stale=false;S.ui.tree=S.ui.em=S.ui.pm=null;S.ui.inp={};delete S.ui.k;delete S.ui.d_c45;delete S.ui.d_gini;render();toast(t('prepared'))},
+ algo:el=>{S.ui.algo=el.dataset.v;render()},
+ train:()=>{const a=S.ui.algo;let M;if(a==='knn')M=addModel('knn',{k:+$('#kk').value});else if(a==='nb')M=addModel('nb',{v:S.ui.nb});else{M=addModel(a,{d:+$('#dd').value});S.ui.tree=M.id}render();toast(t('trained',{m:mname(M)}))},
+ delm:el=>{S.models=S.models.filter(m=>m.id!==+el.dataset.v);render()},em:el=>{S.ui.em=+el.dataset.v;render()},ems:el=>{S.ui.em=+el.value;render()},pm:el=>{S.ui.pm=+el.value;render()},
+ resetinp:()=>{S.ui.inp={};render()}};
+
+document.addEventListener('click',e=>{const el=e.target.closest('button[data-act],tr[data-act],div[data-act]');if(el&&!el.disabled&&A[el.dataset.act])A[el.dataset.act](el,e)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('div[data-act]')){e.preventDefault();A[e.target.dataset.act](e.target)}});
+document.addEventListener('change',e=>{const el=e.target;if(el.matches('select[data-act],input[data-act]')&&A[el.dataset.act])A[el.dataset.act](el,e)});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.out){const o=$('#'+el.dataset.out);if(o)o.textContent=el.dataset.k==='test'?pct(+el.value):el.value;if(el.id==='dd'){const g=$('#gap');if(g)g.innerHTML=gapNote(treeCurve(S.ui.algo),+el.value)}}
+ if(el.dataset.inp!=null){S.ui.inp[el.dataset.inp]=el.value;const p=$('#pres');if(p)p.innerHTML=predHTML()}});
+document.addEventListener('pointermove',e=>{const el=e.target.closest?.('[data-tip]');if(el)tipShow(el.dataset.tip.split('|'),e);else if(!e.target.closest?.('svg.near,svg'))tipHide()});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==S.view)go(v)});
+
+function readFile(f){if(/\.xlsx?$/i.test(f.name)){toast(t('readerr'));return}const rd=new FileReader();
+ rd.onload=()=>{try{const txt=String(rd.result);let ds;
+  if(/\.arff$/i.test(f.name)){const a=parseARFF(txt);ds=build(f.name,a.header,a.data,false)}else{const p=parseCSV(txt);ds=build(f.name,p.rows[0]||[],p.rows.slice(1),p.del===';')}
+  if(ds.rows.length<2||ds.cols.length<2)throw new Error('shape');S.ui.sample='file';setData(ds);go('explore');toast(t('loaded',{f:f.name,r:ds.rows.length,c:ds.cols.length}));setTimeout(()=>{autoRun();render()},30)}
+ catch(err){toast(t('readerr'))}};rd.readAsText(f)}
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value=''});
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('dragging')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dragging')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dragging');const f=e.dataTransfer?.files?.[0];if(f)readFile(f)});
+
+/* ================= boot ================= */
+function start(d){d=d||{};try{const th=localStorage.getItem('minerai-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}catch(e){}try{S.lang=d.lang||localStorage.getItem('minerai-lang')||(navigator.language||'en').slice(0,2)}catch(e){S.lang=d.lang||'en'}if(!T[S.lang])S.lang='en';
+ const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:VIEWS.includes(d.view)?d.view:'explore';
+ loadSample(d.sample==='housing'?'housing':'clinic')}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({lang:S.lang,view:S.view,sample:S.ui.sample}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
