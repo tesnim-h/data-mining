@@ -870,7 +870,7 @@ function render(){ro.disconnect();tipHide();document.documentElement.lang=S.lang
  $('#navh').textContent=t('navh');$('#drop').textContent=t('drop');
  $$('.lang:not(.thm) button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.lang));$$('.thm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===document.documentElement.dataset.theme));
  $('#nav').innerHTML=VIEWS.map((v,i)=>`<button data-act="go" data-v="${v}"${v===S.view?' aria-current="page"':''}>${ico(v)}<span>${t('v_'+v)}</span><span class="step">${i+1}</span></button>`).join('');
- $('#dsbox').innerHTML=`<b>${esc(S.ds.name)}</b><span>${t('rowscols',{r:nf(S.ds.rows.length,0),c:S.ds.cols.length})}</span><p class="made">${t('made')}</p>`;
+ $('#dsbox').innerHTML=`<b>${esc(S.ds.name)}</b><span>${t('rowscols',{r:nf(S.ds.rows.length,0),c:S.ds.cols.length})}</span>`;
  const samp=[['clinic',t('sm_clinic')],['housing',t('sm_housing')]];if(S.ui.sample==='file')samp.push(['file',S.ds.name]);
  $('#main').innerHTML=`<header class="top"><div><div class="crumbs">${t('crumb')} / <b>${t('v_'+S.view)}</b></div><h1>${t('t_'+S.view)}</h1><p class="sub">${t('s_'+S.view)}</p></div>
   <div class="acts"><label class="sr" for="sample">${t('samples')}</label><select id="sample" data-act="sample" style="width:auto">${opts(samp,S.ui.sample)}</select><button class="btn primary" data-act="import">${ico('up',18)}${t('import')}</button></div></header>${views[S.view]()}`;
